@@ -1,4 +1,4 @@
-# Assembly-Cryptography
+# aes-pipo-embedded-asm
 
 Hand-written assembly implementations of AES and the PIPO block cipher for
 constrained devices: 8-bit AVR, 32-bit RISC-V (RV32I) and ARM Cortex-M4.
