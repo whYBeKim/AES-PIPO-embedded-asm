@@ -11,8 +11,7 @@
  *
  * void PIPO_enc(u8 *p, u8 *m);   p: r24:r25, m: r22:r23
  *   p: 8-byte plaintext, big-endian (p[0] = most significant byte). The
- *      ciphertext is written back to p in LITTLE-endian byte order
- *      (p[0] = least significant byte), see LOAD_8/STORE_8.
+ *      ciphertext is written back to p in the same big-endian order.
  *   m: 16-byte key, big-endian (m[0] = most significant byte).
  *   No round keys are stored: round r uses the low 64-bit key half (even r)
  *   or the high half (odd r), with r XORed into the lowest byte (KEYADD).
@@ -115,8 +114,8 @@
 .endm
 
 /* LOAD_8: p[7..0] -> P0..P7 (P0 = least significant byte). LOAD_16:
-   m[15..0] -> RK0..RK15. STORE_8: P0..P7 -> p[0..7], i.e. not reversed, so
-   the result is stored little-endian. */
+   m[15..0] -> RK0..RK15. STORE_8: P0..P7 -> p[7..0], the same order as
+   LOAD_8, so the result is stored big-endian. */
 .macro LOAD_8 pointer
 	LDD P0,  \pointer+7
 	LDD P1,  \pointer+6
@@ -148,14 +147,14 @@
 .endm
 
 .macro STORE_8 pointer
-	STD \pointer+0,  P0
-	STD \pointer+1,  P1
-	STD \pointer+2,  P2
-	STD \pointer+3,  P3
-	STD \pointer+4,  P4
-	STD \pointer+5,  P5
-	STD \pointer+6,  P6
-	STD \pointer+7,  P7
+	STD \pointer+7,  P0
+	STD \pointer+6,  P1
+	STD \pointer+5,  P2
+	STD \pointer+4,  P3
+	STD \pointer+3,  P4
+	STD \pointer+2,  P5
+	STD \pointer+1,  P6
+	STD \pointer+0,  P7
 .endm
 
 /* S-layer: the PIPO 8-bit S-box on all 8 bit positions at once (bitsliced),

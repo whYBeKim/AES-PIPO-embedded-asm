@@ -8,8 +8,8 @@
  * Calls PIPO_enc() once with the PIPO-64/128 test vector of the reference
  * implementation: key 0x6DC416DD_779428D2_7E1D20AD_2E152297 and plaintext
  * 0x098552F6_1E270026 (big-endian byte arrays below), ciphertext
- * 0x6B6B2981_AD5D0327. After the call p[] holds the ciphertext in
- * little-endian byte order: 27 03 5D AD 81 29 6B 6B.
+ * 0x6B6B2981_AD5D0327. After the call p[] holds the ciphertext, big-endian:
+ * 6B 6B 29 81 AD 5D 03 27.
  */
 
 #include <avr/io.h>

@@ -12,7 +12,7 @@ constrained devices: 8-bit AVR, 32-bit RISC-V (RV32I) and ARM Cortex-M4.
 | AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/Avr_crypto_lib.S` | Original AVR-Crypto-Lib code, symbols renamed `*_origin` | S-box in flash |
 | AES key expansion | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes_keyschedule-asm.s` | AVR-Crypto-Lib, S-box read from RAM | Used by all three encryption variants |
 | AES-128, AES-128-CTR | AVR (ATmega128) | `AES on AVR/AES_8bit_asm_Test/` | C with assembly parts, FACE-Light CTR experiment | Development test bench |
-| PIPO-64/128 | AVR (ATmega128) | `PIPO on embedded device/8-bit AVR/PIPO_AVR/Asm.s` | Bitsliced, one block, round keys on the fly | Ciphertext written back little-endian |
+| PIPO-64/128 | AVR (ATmega128) | `PIPO on embedded device/8-bit AVR/PIPO_AVR/Asm.s` | Bitsliced, one block, round keys on the fly | Block and key as big-endian bytes |
 | PIPO-64/128 | RV32I | `PIPO on embedded device/32-bit RISC-V/PIPO_ver1.S` | One block | Only RV32I instructions |
 | PIPO-64/128 | RV32I | `PIPO on embedded device/32-bit RISC-V/PIPO_ver2.S` | Four blocks in parallel (one per byte lane) | Output block order reversed |
 | PIPO-64/128 | Cortex-M4 | `PIPO on embedded device/32-bit ARM Cortex-M4/PIPO_ver1.s` | One block, precomputed round keys | Keil armasm syntax |
@@ -26,7 +26,7 @@ registers, clobbered registers and the byte order of block and key.
 | Routine | Block | Key argument |
 |---|---|---|
 | AES `aesN_init(key, ctx)` then `aesN_enc(block, ctx)` | 16 bytes, FIPS-197 order, in place | `ctx`: `aesN_ctx_t` from `aes_types.h` |
-| PIPO AVR `PIPO_enc(p, m)` | 8 bytes big-endian in; ciphertext written to `p` little-endian | `m`: 16 bytes, big-endian |
+| PIPO AVR `PIPO_enc(p, m)` | 8 bytes, big-endian, in place | `m`: 16 bytes, big-endian |
 | PIPO RV32 `enc_round(text, key)` | ver1: 8 bytes, ver2: 32 bytes; big-endian blocks, in place | 16 bytes = little-endian words `{K1, K0, K3, K2}` (K0 = least significant word) |
 | PIPO M4 `__PIPO(text, rk)` | ver1: 8 bytes, ver2: 32 bytes; big-endian blocks, in place | 112 bytes: 14 round keys, each two little-endian words `{high, low}`, round number XORed into the lowest byte |
 
