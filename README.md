@@ -7,9 +7,9 @@ constrained devices: 8-bit AVR, 32-bit RISC-V (RV32I) and ARM Cortex-M4.
 
 | Algorithm | Platform | Path | Variant | Notes |
 |---|---|---|---|---|
-| AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes_enc-asm.s` | Looped rounds; SubBytes+ShiftRows+MixColumns per column from two RAM tables, S(x) and 2·S(x) | Not avr-gcc ABI compliant (r1–r17 not restored) |
-| AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes{128,192,256}_enc_nobr.s` | Fully unrolled, no branches | Caller XORs block bytes 0–13 with round key 0 beforehand; not ABI compliant |
-| AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/Avr_crypto_lib.S` | Original AVR-Crypto-Lib code, symbols renamed `*_origin` | ABI compliant; S-box in flash |
+| AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes_enc-asm.s` | Looped rounds; SubBytes+ShiftRows+MixColumns per column from two RAM tables, S(x) and 2·S(x) | 512 bytes of RAM tables |
+| AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes{128,192,256}_enc_nobr.s` | Fully unrolled, no branches | Caller XORs block bytes 0–13 with round key 0 beforehand |
+| AES-128/192/256 encryption | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/Avr_crypto_lib.S` | Original AVR-Crypto-Lib code, symbols renamed `*_origin` | S-box in flash |
 | AES key expansion | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes_keyschedule-asm.s` | AVR-Crypto-Lib, S-box read from RAM | Used by all three encryption variants |
 | AES-128, AES-128-CTR | AVR (ATmega128) | `AES on AVR/AES_8bit_asm_Test/` | C with assembly parts, FACE-Light CTR experiment | Development test bench |
 | PIPO-64/128 | AVR (ATmega128) | `PIPO on embedded device/8-bit AVR/PIPO_AVR/Asm.s` | Bitsliced, one block, round keys on the fly | Ciphertext written back little-endian |
@@ -30,23 +30,8 @@ registers, clobbered registers and the byte order of block and key.
 | PIPO RV32 `enc_round(text, key)` | ver1: 8 bytes, ver2: 32 bytes; big-endian blocks, in place | 16 bytes = little-endian words `{K1, K0, K3, K2}` (K0 = least significant word) |
 | PIPO M4 `__PIPO(text, rk)` | ver1: 8 bytes, ver2: 32 bytes; big-endian blocks, in place | 112 bytes: 14 round keys, each two little-endian words `{high, low}`, round number XORed into the lowest byte |
 
-`aesN_enc` and `aesN_enc_nobr` overwrite the avr-gcc call-saved registers
-r2–r17 and leave r1 non-zero. From C, call them through a wrapper such as:
-
-```asm
-; void aes128_enc_safe(void *block, aes128_ctx_t *ctx)
-    .global aes128_enc_safe
-aes128_enc_safe:
-    .irp i, 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
-    push r\i
-    .endr
-    call aes128_enc
-    .irp i, 17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2
-    pop r\i
-    .endr
-    clr r1
-    ret
-```
+All AVR AES entry points follow the avr-gcc calling convention and can be
+called directly from C.
 
 `aes_enc-asm.s`, `aes_keyschedule-asm.s` and `aes*_enc_nobr.s` keep their S-box
 tables in RAM (`.data`): 512 bytes for `aes_enc-asm.s` and for each

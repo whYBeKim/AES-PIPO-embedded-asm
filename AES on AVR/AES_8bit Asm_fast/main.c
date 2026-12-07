@@ -9,9 +9,7 @@
  * Scratch driver of the Atmel Studio project (ATmega328P). It declares the
  * assembly entry points and calls one of them; it does not check results.
  * As committed, only aes192_enc_origin() runs and aes192_init() is commented
- * out, so the context holds no expanded key. aes*_enc() and aes*_enc_nobr()
- * do not preserve r1-r17 (see aes_enc-asm.s), so calling them directly from
- * C like the commented-out lines do is not safe.
+ * out, so the context holds no expanded key.
  */
 #include <avr/io.h>
 #include "aes_types.h"

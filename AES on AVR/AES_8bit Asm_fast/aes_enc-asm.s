@@ -31,6 +31,7 @@
  * in r0-r15 and r2-r17 are no longer saved.
  * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
  * Modified by YoungBeom Kim, 2026: align the RAM tables with .balign 256 and reference __do_copy_data.
+ * Modified by YoungBeom Kim, 2026: save/restore r2-r17 and clear r1 on return (avr-gcc ABI).
  */
 
 /*
@@ -46,9 +47,8 @@
  *
  * Registers: state in r0-r15, temporaries in r16-r23 and r25, round counter
  *   in r24, X = round-key pointer, Z/Y = S-box/MIX2 table pointers.
- *   r28:r29 are saved and restored. NOT avr-gcc ABI compliant: r2-r17 are
- *   overwritten and not restored, and r1 (zero register) is not cleared on
- *   return. Call it from C through a wrapper that saves r2-r17 and clears r1.
+ *   Follows the avr-gcc ABI: r2-r17 and r28:r29 are pushed and popped, and
+ *   r1 (zero register) is cleared before returning.
  *
  * Data layout: SBOX_TABLE = S(x) and MIX2_TABLE = 2*S(x) (GF(2^8) doubling
  *   of the S-box output) are 256-byte tables in .data, i.e. in RAM. Addresses
@@ -159,7 +159,7 @@ CTR = 24
  */
 .global aes_encrypt_core
 aes_encrypt_core:
-	//push_range 0, 15
+	push_range 2, 17	/* avr-gcc call-saved registers overwritten below */
 	push r28
 	push r29
 	push r24
@@ -205,7 +205,8 @@ exit:
 	.endr
 	pop r29
 	pop r28
-	//pop_range 0, 15
+	pop_range 2, 17
+	clr r1			/* r1 held state byte ST01 */
 	ret
 
 2:	
