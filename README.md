@@ -19,7 +19,7 @@ constrained devices: 8-bit AVR, 32-bit RISC-V (RV32I) and ARM Cortex-M4.
 | PIPO-64/128 | Cortex-M4 | `PIPO on embedded device/32-bit ARM Cortex-M4/PIPO_ver2.s` | Four blocks in parallel (one per byte lane) | Keil armasm syntax |
 
 Each source file starts with a header giving the entry point, argument
-registers, clobbered registers and the byte order of block and key.
+registers, register usage and the byte order of block and key.
 
 ## Interfaces
 
@@ -30,8 +30,8 @@ registers, clobbered registers and the byte order of block and key.
 | PIPO RV32 `enc_round(text, key)` | ver1: 8 bytes, ver2: 32 bytes; big-endian blocks, in place | 16 bytes = little-endian words `{K1, K0, K3, K2}` (K0 = least significant word) |
 | PIPO M4 `__PIPO(text, rk)` | ver1: 8 bytes, ver2: 32 bytes; big-endian blocks, in place | 112 bytes: 14 round keys, each two little-endian words `{high, low}`, round number XORed into the lowest byte |
 
-All AVR AES entry points follow the avr-gcc calling convention and can be
-called directly from C.
+Every entry point follows the C calling convention of its platform (avr-gcc,
+RISC-V ILP32, AAPCS) and can be called directly from C.
 
 `aes_enc-asm.s`, `aes_keyschedule-asm.s` and `aes*_enc_nobr.s` keep their S-box
 tables in RAM (`.data`): 512 bytes for `aes_enc-asm.s` and for each
@@ -100,6 +100,30 @@ PIPO-64/128 reference test vector ([PIPO-Blockcipher](https://github.com/PIPO-Bl
 key `0x6DC416DD_779428D2_7E1D20AD_2E152297`, plaintext `0x098552F6_1E270026`,
 ciphertext `0x6B6B2981_AD5D0327`.
 
+Each routine was also called with marker values in the callee-saved registers,
+to check that it returns them unchanged.
+
+## Changes to the original code
+
+Fixes made in 2026 while cleaning up this repository (see the git history for
+details):
+
+- **AVR AES**: `aes*_enc` and `aes*_enc_nobr` now save r2–r17 and clear r1 as
+  the avr-gcc ABI requires; this adds 16 PUSH, 16 POP and one CLR per call.
+  Before, they had to be called through a wrapper.
+- **AVR AES**: the RAM S-box tables are 256-byte aligned (`.balign 256`) and
+  the files reference `__do_copy_data`. Before, other `.data` linked in front
+  of them, or a program without initialized C data, gave wrong ciphertexts.
+- **AVR AES**: the sources include `avr-asm-macros.s` by its actual name, so
+  they build on case-sensitive file systems.
+- **PIPO, AVR**: the ciphertext is written back big-endian like the plaintext
+  (it was little-endian).
+- **PIPO, RISC-V**: `enc_round` saves s2–s11, and `PIPO_ver2.S` writes the
+  four blocks back in input order (they came out reversed).
+- **AES test bench**: `MixColumns_asm` and `MixColumns_asm_Progm` save r2;
+  `AES_fun.c` compiles with GCC 14 and later.
+- Comments are in English, and every source file has a header.
+
 ## References
 
 - FIPS 197, *Advanced Encryption Standard (AES)*.
@@ -124,7 +148,7 @@ This repository uses two licenses.
 
 - **GPL-3.0-or-later**: these files in `AES on AVR/AES_8bit Asm_fast/` are taken
   from or derived from AVR-Crypto-Lib. Each keeps the original copyright notice
-  plus a "Modified by" line. License text:
+  plus "Modified by" lines. License text:
   [`AES on AVR/LICENSE`](AES%20on%20AVR/LICENSE).
   - `aes_enc-asm.s`, `aes_keyschedule-asm.s`, `aes_sbox-asm.s`, `avr-asm-macros.s`,
     `Avr_crypto_lib.S`, `aes128_enc_nobr.s`, `aes192_enc_nobr.s`, `aes256_enc_nobr.s`,
