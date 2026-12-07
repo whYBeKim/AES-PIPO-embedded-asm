@@ -30,6 +30,7 @@
  * MIX2_TABLE = 2*S(x)) instead of LPM S-box lookups and xtime; the state is kept
  * in r0-r15 and r2-r17 are no longer saved.
  * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
+ * Modified by YoungBeom Kim, 2026: align the RAM tables with .balign 256 and reference __do_copy_data.
  */
 
 /*
@@ -52,16 +53,19 @@
  * Data layout: SBOX_TABLE = S(x) and MIX2_TABLE = 2*S(x) (GF(2^8) doubling
  *   of the S-box output) are 256-byte tables in .data, i.e. in RAM. Addresses
  *   are formed as hi8(table):x (r31 or r29 = table page, r30 or r28 = x), so
- *   both tables must start on a 256-byte boundary. Nothing here enforces that
- *   (no .balign): it holds when this object's .data is linked first, which puts
- *   SBOX_TABLE at the start of RAM (0x0100 on ATmega328P) and MIX2_TABLE right
- *   after it. The tables reach RAM through avr-libc's __do_copy_data, which is
- *   only linked if some C file has initialized data; otherwise link with
- *   -Wl,-u,__do_copy_data.
+ *   both tables must start on a 256-byte boundary: .balign 256 puts SBOX_TABLE
+ *   on one (the linker pads in front if needed) and MIX2_TABLE follows it
+ *   directly. The file references __do_copy_data so that avr-libc copies the
+ *   tables from flash to RAM at startup.
  */
 //.arch atmega128
 .data
 
+/* The RAM tables must start on a 256-byte boundary (addresses are formed as
+   hi8(table):x); referencing __do_copy_data makes avr-libc copy .data to RAM
+   at startup even if no C file has initialized data. */
+.global __do_copy_data
+.balign 256
 SBOX_TABLE:
 .byte	0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76, \
 		0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0, \

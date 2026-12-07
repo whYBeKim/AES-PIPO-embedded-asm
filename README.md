@@ -48,11 +48,11 @@ aes128_enc_safe:
     ret
 ```
 
-The RAM tables used by `aes_enc-asm.s`, `aes_keyschedule-asm.s` and
-`aes*_enc_nobr.s` must start on a 256-byte boundary. Link these objects before
-any other object with `.data` so the tables start at the beginning of RAM, and
-make sure `.data` is copied at startup: add `-Wl,-u,__do_copy_data` if no C
-file in the program has initialized data.
+`aes_enc-asm.s`, `aes_keyschedule-asm.s` and `aes*_enc_nobr.s` keep their S-box
+tables in RAM (`.data`): 512 bytes for `aes_enc-asm.s` and for each
+`aes*_enc_nobr.s`, 256 bytes for `aes_keyschedule-asm.s`. The tables are
+256-byte aligned, so the linker may insert up to 255 bytes of padding in front
+of them.
 
 ## Building
 

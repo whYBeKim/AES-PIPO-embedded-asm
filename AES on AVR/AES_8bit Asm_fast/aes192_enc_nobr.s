@@ -30,6 +30,7 @@
  * registers reassigned so pairs can be moved with MOVW, round-0 AddRoundKey
  * applied to bytes 14-15 only.
  * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
+ * Modified by YoungBeom Kim, 2026: align the RAM tables with .balign 256 and reference __do_copy_data.
  */
 
 /*
@@ -52,14 +53,19 @@
  *   in r16-r25. r28:r29 are saved and restored. NOT avr-gcc ABI compliant:
  *   r2-r17 are overwritten and not restored, r1 is not cleared on return.
  *
- * Data layout: SBOX_TABLE and MIX2_TABLE must start on a 256-byte boundary
- *   and need .data copy-down; see the notes in aes_enc-asm.s. Each
- *   aes*_enc_nobr.s carries its own 512 bytes of tables, so link only the
- *   variant you use (--gc-sections drops the others if they are unreferenced).
+ * Data layout: SBOX_TABLE and MIX2_TABLE are 256-byte aligned tables in RAM,
+ *   as in aes_enc-asm.s. Each aes*_enc_nobr.s carries its own 512 bytes of
+ *   tables, so link only the variant you use (--gc-sections drops the others
+ *   if they are unreferenced).
  */
 //.arch atmega128
 .data
 
+/* The RAM tables must start on a 256-byte boundary (addresses are formed as
+   hi8(table):x); referencing __do_copy_data makes avr-libc copy .data to RAM
+   at startup even if no C file has initialized data. */
+.global __do_copy_data
+.balign 256
 SBOX_TABLE:
 .byte	0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76, \
 		0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0, \

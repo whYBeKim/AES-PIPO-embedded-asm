@@ -29,6 +29,7 @@
  * (SBOX_TABLE in .data, LD) instead of LPM from aes_sbox in flash;
  * the C reference comment was removed.
  * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
+ * Modified by YoungBeom Kim, 2026: align the RAM tables with .balign 256 and reference __do_copy_data.
  */
 /*
  * AES-128/192/256 key expansion (FIPS-197 KeyExpansion) for 8-bit AVR, used
@@ -45,13 +46,18 @@
  * Registers: r14-r17 and r28:r29 are saved and restored; the T flag is used
  *   as "key is 256 bits" and cleared before returning.
  *
- * Data layout: SubWord reads SBOX_TABLE in .data (RAM) as hi8(SBOX_TABLE):x,
- *   so the table must start on a 256-byte boundary and needs .data copy-down
- *   (see the notes in aes_enc-asm.s).
+ * Data layout: SubWord reads SBOX_TABLE in .data (RAM) as hi8(SBOX_TABLE):x;
+ *   the table is 256-byte aligned and copied to RAM at startup, as in
+ *   aes_enc-asm.s.
  */
  #include "avr-asm-macros.s"
  .data
 
+/* The RAM tables must start on a 256-byte boundary (addresses are formed as
+   hi8(table):x); referencing __do_copy_data makes avr-libc copy .data to RAM
+   at startup even if no C file has initialized data. */
+.global __do_copy_data
+.balign 256
 SBOX_TABLE:
 .byte	0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76, \
 		0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0, \
