@@ -76,9 +76,8 @@ avr-gcc -mmcu=atmega328p -Wl,--gc-sections -o "$B/aes.elf" \
   "$B"/Avr_crypto_lib.o "$B"/main.o "$B"/aes128_enc_nobr.o
 ```
 
-**AES test bench, AVR** (`AES on AVR/AES_8bit_asm_Test`): target ATmega128.
-With GCC 14 or later, compile `AES_fun.c` with `-fpermissive` (it relies on
-implicit `int` and an `int16_t *` to `u8 *` conversion that newer GCC rejects).
+**AES test bench, AVR** (`AES on AVR/AES_8bit_asm_Test`): target ATmega128;
+assemble the `.s` files with `-x assembler-with-cpp`.
 
 **PIPO, AVR**: `avr-gcc -mmcu=atmega128 -x assembler-with-cpp -c Asm.s`.
 

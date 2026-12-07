@@ -445,7 +445,7 @@ void Make_LUT_Face_Light(u8 LUT_FL[4][4][256],u8* userkey,u8* count)//! LUK Tabl
 	u8 roundkey[16] = {0x00};
 	volatile u8 round = 0;
 	volatile u8 cnt_j = 0;
-	volatile temp = 0;
+	volatile int temp = 0;
 
 
 	reset_count(count);
@@ -479,7 +479,10 @@ void Make_LUT_Face_Light(u8 LUT_FL[4][4][256],u8* userkey,u8* count)//! LUK Tabl
 				}
 				
 			}
-			Count_Add_for_LUT(count, &cnt_k);
+			{
+				u8 k = (u8)cnt_k; // Count_Add_for_LUT takes a u8 * and only reads it
+				Count_Add_for_LUT(count, &k);
+			}
 			state_copy(state, count);
 		}
 		reset_count(state);
