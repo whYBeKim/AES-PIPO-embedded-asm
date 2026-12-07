@@ -9,11 +9,10 @@
  * Register save/restore macros for this project's assembly:
  *   regBackupAdd / regRetriveveAdd   push/pop r0, r2-r8, r16, r17, r28-r31
  *   regBackupAdd2 / regRetriveveAdd2 push/pop r0-r17, r28-r31
- * The include guard tests AVR_macro but defines AVR_Amacro, so it does not
- * guard anything; each source includes this file once.
+ * AVR_macro is the include guard.
  */
 #ifndef AVR_macro
-#define AVR_Amacro
+#define AVR_macro
 .nolist
 #include <avr/io.h>
 
