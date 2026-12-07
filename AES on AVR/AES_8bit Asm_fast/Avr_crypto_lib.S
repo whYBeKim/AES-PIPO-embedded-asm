@@ -1,22 +1,18 @@
-﻿
-/*
- * Avr_crypto_lib.S
- *
- * Created: 2020-04-24 오후 3:58:25
- *  Author: 김영범
- */ 
- /* aes_enc-asm.S */
+﻿/* aes_enc-asm.S */
 /*
     This file is part of the AVR-Crypto-Lib.
     Copyright (C) 2008, 2009  Daniel Otte (daniel.otte@rub.de)
+
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
+
     This program is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
+
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
@@ -27,6 +23,12 @@
  * \date     2009-01-10
  * \license  GPLv3 or later
  * 
+ */
+/*
+ * Modified by YoungBeom Kim, 2020: copy of aes_enc-asm.S with the global symbols renamed
+ * (aes{128,192,256}_enc -> aes{128,192,256}_enc_origin, aes_encrypt_core ->
+ * aes_encrypt_core_origin) so it links next to the modified aes_enc-asm.s;
+ * code otherwise unchanged.
  */
 
 #include "avr-asm-macros.S"

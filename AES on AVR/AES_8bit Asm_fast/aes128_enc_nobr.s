@@ -1,10 +1,35 @@
-﻿
+﻿/* aes_enc-asm.S */
 /*
- * aes128_enc_nobr.s
- *
- * Created: 2020-04-28 오후 1:37:57
- *  Author: 김영범
- */ 
+    This file is part of the AVR-Crypto-Lib.
+    Copyright (C) 2008, 2009  Daniel Otte (daniel.otte@rub.de)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+/**
+ * \file     aes_enc-asm.S
+ * \email    daniel.otte@rub.de
+ * \author   Daniel Otte 
+ * \date     2009-01-10
+ * \license  GPLv3 or later
+ * 
+ */
+/*
+ * Modified by YoungBeom Kim, 2020: derived from aes_enc-asm.S (through the modified
+ * aes_enc-asm.s): AES-128 encryption fully unrolled (no branches), state
+ * registers reassigned so pairs can be moved with MOVW, round-0 AddRoundKey
+ * applied to bytes 14-15 only.
+ */
 //.arch atmega128
 .data
 
