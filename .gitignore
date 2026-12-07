@@ -16,3 +16,6 @@ Release/
 
 # macOS
 .DS_Store
+
+# Test build output
+tests/build/

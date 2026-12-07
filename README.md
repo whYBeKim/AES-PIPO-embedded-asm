@@ -70,38 +70,26 @@ assemble the `.s` files with `-x assembler-with-cpp`.
 Both versions export `enc_round`; link only one of them.
 
 **PIPO, Cortex-M4**: the files use Keil armasm directives and assemble as is
-with Keil MDK. For GNU as, translate the directives (instruction lines stay
-unchanged):
+with Keil MDK. For GNU as, translate the directives first (instruction lines
+stay unchanged):
 
 ```sh
-tr -d '\r' < PIPO_ver1.s | sed -e 's/;/@/' \
-  -e 's/^[[:space:]]*AREA .*/\t.syntax unified\n\t.cpu cortex-m4\n\t.thumb\n\t.text/' \
-  -e 's/^[[:space:]]*ENTRY[[:space:]]*$//' \
-  -e 's/^[[:space:]]*EXPORT[[:space:]]\+\([A-Za-z_0-9]\+\)[[:space:]]*$/\t.global \1\n\t.type \1, %function/' \
-  -e 's/^\(__PIPO\)[[:space:]]*$/\t.thumb_func\n\1:/' \
-  -e 's/^[[:space:]]*END[[:space:]]*$//' > pipo_ver1_gas.s
+tests/arm/armasm2gas.sh "PIPO on embedded device/32-bit ARM Cortex-M4/PIPO_ver1.s" > pipo_ver1_gas.s
 arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -c pipo_ver1_gas.s
 ```
 
 ## Testing
 
-All implementations were run on simulators against known-answer vectors. The
-test harnesses are not part of this repository.
-
-| Code | Simulator | Vectors |
-|---|---|---|
-| AES (all variants, key expansion) | simavr, ATmega328P | FIPS-197 Appendix B and C.1–C.3, plus random vectors checked against PyCryptodome |
-| AES test bench (`AES_encrypt*`) | simavr, ATmega1284P | FIPS-197 AES-128 vectors, random vectors |
-| PIPO, AVR | simavr, ATmega328P | Reference test vector, plus random vectors from the reference code |
-| PIPO, RISC-V | qemu-riscv32 (user mode) | Same as above |
-| PIPO, Cortex-M4 | qemu-system-arm, `mps2-an386` | Same as above |
+`tests/run_all.sh` builds everything and runs known-answer tests on simulators
+(simavr for AVR, qemu-riscv32 for RISC-V, qemu-system-arm `mps2-an386` for
+Cortex-M4): FIPS-197 and random vectors for AES, the PIPO reference vector and
+vectors computed with the PIPO reference code, plus checks that every routine
+preserves the registers its calling convention requires. See
+[`tests/README.md`](tests/README.md) for tools and options.
 
 PIPO-64/128 reference test vector ([PIPO-Blockcipher](https://github.com/PIPO-Blockcipher/PIPO-Blockcipher)):
 key `0x6DC416DD_779428D2_7E1D20AD_2E152297`, plaintext `0x098552F6_1E270026`,
 ciphertext `0x6B6B2981_AD5D0327`.
-
-Each routine was also called with marker values in the callee-saved registers,
-to check that it returns them unchanged.
 
 ## Changes to the original code
 
@@ -123,6 +111,7 @@ details):
 - **AES test bench**: `MixColumns_asm` and `MixColumns_asm_Progm` save r2;
   `AES_fun.c` compiles with GCC 14 and later.
 - Comments are in English, and every source file has a header.
+- Simulator tests added under `tests/`.
 
 ## References
 
