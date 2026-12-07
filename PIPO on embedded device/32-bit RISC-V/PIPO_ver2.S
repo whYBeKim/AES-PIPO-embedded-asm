@@ -7,8 +7,7 @@
  *
  * void enc_round(u8 *text, const u8 *key);   a0 = text, a1 = key
  *   text: 32 bytes = four 8-byte blocks, each big-endian, encrypted in
- *         place. The block order is REVERSED on output: the block read from
- *         text + 8*b is written to text + 8*(3-b).
+ *         place; each block's result is written where the block was read.
  *   key : 16 bytes = four little-endian 32-bit words {K1, K0, K3, K2}, where
  *         K0 is the least significant word of the 128-bit key (MASTER_KEY[0]
  *         of the reference code). For the reference test vector:
@@ -527,26 +526,17 @@ enc_round:
     AddRoundKey s2, s3, s4, s5, s6, s7, s8, s9, t3, t4, t5, a6, a7, s11, t0, t1
 //ROUND END
 
-// Store bits 7..0 first, at text+0, then shift right by 8: block 3's result
-// goes to text+0 and block 0's to text+24.
+// Bits 7..0 hold block 3 (read from text+24): store it there, then shift
+// right by 8 for blocks 2, 1 and 0 (text+16, text+8, text+0).
 //STORE DATA
-    sb s9, (a0) //CT1
-    sb s8, 1(a0)
-    sb s7, 2(a0)
-    sb s6, 3(a0)
-    sb s5, 4(a0)
-    sb s4, 5(a0)
-    sb s3, 6(a0)
-    sb s2, 7(a0)
-    shftR s2, s3, s4, s5, s6, s7, s8, s9, t0
-    sb s9, 8(a0) //CT2
-    sb s8, 9(a0)
-    sb s7, 10(a0)
-    sb s6, 11(a0)
-    sb s5, 12(a0)
-    sb s4, 13(a0)
-    sb s3, 14(a0)
-    sb s2, 15(a0)
+    sb s9, 24(a0) //CT4
+    sb s8, 25(a0)
+    sb s7, 26(a0)
+    sb s6, 27(a0)
+    sb s5, 28(a0)
+    sb s4, 29(a0)
+    sb s3, 30(a0)
+    sb s2, 31(a0)
     shftR s2, s3, s4, s5, s6, s7, s8, s9, t0
     sb s9, 16(a0) //CT3
     sb s8, 17(a0)
@@ -557,14 +547,23 @@ enc_round:
     sb s3, 22(a0)
     sb s2, 23(a0)
     shftR s2, s3, s4, s5, s6, s7, s8, s9, t0
-    sb s9, 24(a0) //CT4
-    sb s8, 25(a0)
-    sb s7, 26(a0)
-    sb s6, 27(a0)
-    sb s5, 28(a0)
-    sb s4, 29(a0)
-    sb s3, 30(a0)
-    sb s2, 31(a0)
+    sb s9, 8(a0) //CT2
+    sb s8, 9(a0)
+    sb s7, 10(a0)
+    sb s6, 11(a0)
+    sb s5, 12(a0)
+    sb s4, 13(a0)
+    sb s3, 14(a0)
+    sb s2, 15(a0)
+    shftR s2, s3, s4, s5, s6, s7, s8, s9, t0
+    sb s9, (a0) //CT1
+    sb s8, 1(a0)
+    sb s7, 2(a0)
+    sb s6, 3(a0)
+    sb s5, 4(a0)
+    sb s4, 5(a0)
+    sb s3, 6(a0)
+    sb s2, 7(a0)
 //END STORE DATA
 
 /**************Round END****************/
