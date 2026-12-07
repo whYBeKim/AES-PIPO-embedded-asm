@@ -1,8 +1,8 @@
 ﻿/*
 * AES_header.h
 *
-* Created: 2020-03-25 오전 11:22:13
-*  Author: 김영범
+* Created: 2020-03-25 11:22:13 AM
+*  Author: YoungBeom Kim
 */
 /*
  * Declarations for the AES-128 test bench in AES_fun.c and the *.s files:
@@ -66,11 +66,11 @@ void AES_encrypt_FACE_Light(u8 *inp,u8 LUT_FL[4][4][256], u8 *out, u8 *userkey);
 void CRYPTO_ctr128_encrypt_FACE_Light(u8* inp, u8* out, u8 LUT_FL[4][4][256], u8 len, u8* usrkey, u8* count); //AES CTR Mode of FACE_Light
 
 // AES-CTR (Origin)
-void Count_Addition(u8 *count); //Count 배열에서 값을 1증가시키는 함수
+void Count_Addition(u8 *count); //increments the count array by 1
 void CRYPTO_ctr128_encrypt(u8* inp, u8* out, u8 len, u8* usrkey, u8* count); //AES CTR Mode of origin
 
 // AES-CTR (ASM)
-void Count_Addition_Asm(u8 *count); //Count 배열에서 값을 1증가시키는 함수
+void Count_Addition_Asm(u8 *count); //increments the count array by 1
 void CRYPTO_ctr128_encrypt_asm(u8* inp, u8* out, u8 len, u8* usrkey, u8* count); //AES CTR Mode of asm
 
 

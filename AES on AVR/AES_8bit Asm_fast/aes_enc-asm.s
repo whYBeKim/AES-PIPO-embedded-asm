@@ -268,18 +268,18 @@ exit:
 	 * at a time. For an input byte x the code loads S(x) through Z (SBOX_TABLE)
 	 * and 2*S(x) through Y (MIX2_TABLE); 3*S(x) is S(x) ^ 2*S(x). Output column
 	 * c uses the bytes ShiftRows moves into it: ST(c,0), ST(c+1,1), ST(c+2,2),
-	 * ST(c+3,3), indices mod 4. The "a, b, c, d 완료" notes give the MixColumns
+	 * ST(c+3,3), indices mod 4. The "a, b, c, d done" notes give the MixColumns
 	 * coefficients that input byte contributes to output rows 0..3. Results are
 	 * written back once the input bytes they overwrite are no longer needed.
 	 */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -289,7 +289,7 @@ exit:
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -299,7 +299,7 @@ exit:
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -309,19 +309,19 @@ exit:
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -331,7 +331,7 @@ exit:
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -341,7 +341,7 @@ exit:
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -351,21 +351,21 @@ exit:
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	mov ST10, T0
 	mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -375,7 +375,7 @@ exit:
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -385,7 +385,7 @@ exit:
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -395,24 +395,24 @@ exit:
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -422,7 +422,7 @@ exit:
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -432,7 +432,7 @@ exit:
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -442,7 +442,7 @@ exit:
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	mov ST30, T0
 	mov ST31, T1
@@ -452,7 +452,7 @@ exit:
 	mov ST02, M2
 	mov ST12, T2
 	mov ST23, M3
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* add key*/
 	rjmp 1b

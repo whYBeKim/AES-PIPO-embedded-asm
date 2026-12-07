@@ -1,8 +1,8 @@
 /*
 * AES_8bit Asm_fast.c
 *
-* Created: 2020-04-22 오후 5:21:35
-* Author : 김영범
+* Created: 2020-04-22 5:21:35 PM
+* Author : YoungBeom Kim
 */
 
 /*

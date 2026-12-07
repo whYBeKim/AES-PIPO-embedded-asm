@@ -1,8 +1,8 @@
 ﻿/*
 * AES_fun.c
 *
-* Created: 2020-03-25 오전 11:22:41
-*  Author: 김영범
+* Created: 2020-03-25 11:22:41 AM
+*  Author: YoungBeom Kim
 */
 /*
  * AES-128 encryption for ATmega128 in C, variants that call the assembly
@@ -100,27 +100,27 @@ void SubByte(u8 *state)
 	for (cnt_i = 0; cnt_i < 16; cnt_i++)
 	{
 		temp = state[cnt_i];
-		state[cnt_i] = pgm_read_byte(sbox+temp); //sbox를 이용해 치환하기
+		state[cnt_i] = pgm_read_byte(sbox+temp); //substitute through the S-box
 	}
 }
 
 void ShiftRow(u8 *state)
 {
 	u8 temp, temp2;
-	temp = state[13]; //2번째 행 1칸 Left shift
+	temp = state[13]; //row 2: left shift by 1
 	state[13] = state[1];
 	state[1] = state[5];
 	state[5] = state[9];
 	state[9] = temp;
 
-	temp = state[10]; //3번째 행 2칸 Left shift
+	temp = state[10]; //row 3: left shift by 2
 	temp2 = state[14];
 	state[10] = state[2];
 	state[14] = state[6];
 	state[2] = temp;
 	state[6] = temp2;
 
-	temp = state[7]; // 4번째 행 3칸 Left shift
+	temp = state[7]; // row 4: left shift by 3
 	state[7] = state[3];
 	state[3] = state[15];
 	state[15] = state[11];
@@ -134,25 +134,25 @@ void MixColumns(u8 *state)
 	for (int cnt_i = 0; cnt_i < 4; cnt_i++)
 	{
 		//? 02 03 01 01
-		temp[0] = state[4 * cnt_i] ^ state[4 * cnt_i + 1]; // 02 03 에해당하는 xtime
+		temp[0] = state[4 * cnt_i] ^ state[4 * cnt_i + 1]; // xtime for the 02 and 03 terms
 		temp[0] = xtime(temp[0]);
-		temp[1] = state[4 * cnt_i + 1] ^ state[4 * cnt_i + 2] ^ state[4 * cnt_i + 3]; // 1 에 해당하는 plain_txt
-		src[0] = temp[0] ^ temp[1];                                                   // 최종 src
+		temp[1] = state[4 * cnt_i + 1] ^ state[4 * cnt_i + 2] ^ state[4 * cnt_i + 3]; // terms with coefficient 01
+		src[0] = temp[0] ^ temp[1];                                                   // final src
 		//? 01 02 03 01
-		temp[0] = state[4 * cnt_i + 1] ^ state[4 * cnt_i + 2]; // 02 03 에해당하는 xtime
+		temp[0] = state[4 * cnt_i + 1] ^ state[4 * cnt_i + 2]; // xtime for the 02 and 03 terms
 		temp[0] = xtime(temp[0]);
-		temp[1] = state[4 * cnt_i] ^ state[4 * cnt_i + 2] ^ state[4 * cnt_i + 3]; // 1 에 해당하는 plain_txt
-		src[1] = temp[0] ^ temp[1];                                               // 최종 src
+		temp[1] = state[4 * cnt_i] ^ state[4 * cnt_i + 2] ^ state[4 * cnt_i + 3]; // terms with coefficient 01
+		src[1] = temp[0] ^ temp[1];                                               // final src
 		//? 01 01 02 03
-		temp[0] = state[4 * cnt_i + 2] ^ state[4 * cnt_i + 3]; // 02 03 에해당하는 xtime
+		temp[0] = state[4 * cnt_i + 2] ^ state[4 * cnt_i + 3]; // xtime for the 02 and 03 terms
 		temp[0] = xtime(temp[0]);
-		temp[1] = state[4 * cnt_i] ^ state[4 * cnt_i + 1] ^ state[4 * cnt_i + 3]; // 1 에 해당하는 plain_txt
-		src[2] = temp[0] ^ temp[1];                                               // 최종 src
+		temp[1] = state[4 * cnt_i] ^ state[4 * cnt_i + 1] ^ state[4 * cnt_i + 3]; // terms with coefficient 01
+		src[2] = temp[0] ^ temp[1];                                               // final src
 		//? 03 01 01 03
-		temp[0] = state[4 * cnt_i] ^ state[4 * cnt_i + 3]; // 02 03 에해당하는 xtime
+		temp[0] = state[4 * cnt_i] ^ state[4 * cnt_i + 3]; // xtime for the 02 and 03 terms
 		temp[0] = xtime(temp[0]);
 		temp[1] = state[4 * cnt_i] ^ state[4 * cnt_i + 1] ^ state[4 * cnt_i + 2];
-		src[3] = temp[0] ^ temp[1]; // 최종 src
+		src[3] = temp[0] ^ temp[1]; // final src
 
 		for (int cnt_j = 0; cnt_j < 4; cnt_j++)
 		{
@@ -339,9 +339,9 @@ void state_copy(u8* dst, u8* src)
 void Count_Add_for_LUT(u8* count, u8* cnt_k)
 {
 	
-	u8 carry = 0;           //맨처음 Carry 값은 0
-	u8 out[4] = { 0x00 }; // 최종배열
-	u8 one[4] = { 0x00 }; // 0x01을 의미하는 배열
+	u8 carry = 0;           //initial carry is 0
+	u8 out[4] = { 0x00 }; // result array
+	u8 one[4] = { 0x00 }; // the value 1 as an array
 
 	if (*cnt_k == 0)
 	{
@@ -349,7 +349,7 @@ void Count_Add_for_LUT(u8* count, u8* cnt_k)
 		int8_t i = 3;
 		while(i >=0)
 		{
-			out[i] = count[i] + one[i] + carry; // 마지막 배열 끼리 순차적으로 더해주면서 carry를 계산한다.
+			out[i] = count[i] + one[i] + carry; // add byte by byte from the last one, propagating the carry.
 			if (out[i] < count[i])
 			carry = 1;
 			else
@@ -366,7 +366,7 @@ void Count_Add_for_LUT(u8* count, u8* cnt_k)
 		int8_t i = 2;
 		while(i >=0)
 		{
-			out[i] = count[i] + one[i] + carry; // 마지막 배열 끼리 순차적으로 더해주면서 carry를 계산한다.
+			out[i] = count[i] + one[i] + carry; // add byte by byte from the last one, propagating the carry.
 			if (out[i] < count[i])
 			carry = 1;
 			else
@@ -382,7 +382,7 @@ void Count_Add_for_LUT(u8* count, u8* cnt_k)
 		int8_t i = 1;
 		while(i >=0)
 		{
-			out[i] = count[i] + one[i] + carry; // 마지막 배열 끼리 순차적으로 더해주면서 carry를 계산한다.
+			out[i] = count[i] + one[i] + carry; // add byte by byte from the last one, propagating the carry.
 			if (out[i] < count[i])
 			carry = 1;
 			else
@@ -398,7 +398,7 @@ void Count_Add_for_LUT(u8* count, u8* cnt_k)
 		int8_t i = 0;
 		while(i >=0)
 		{
-			out[i] = count[i] + one[i] + carry; // 마지막 배열 끼리 순차적으로 더해주면서 carry를 계산한다.
+			out[i] = count[i] + one[i] + carry; // add byte by byte from the last one, propagating the carry.
 			if (out[i] < count[i])
 			carry = 1;
 			else
@@ -417,15 +417,15 @@ void Count_Add_for_LUT(u8* count, u8* cnt_k)
 }
 void Count_Add_for_FACE_LIGHT(u8* count)
 {
-	u8 carry = 0;           //맨처음 Carry 값은 0
-	u8 out[4] = { 0x00 }; // 최종배열
-	u8 one[4] = { 0x00 }; // 0x01을 의미하는 배열
+	u8 carry = 0;           //initial carry is 0
+	u8 out[4] = { 0x00 }; // result array
+	u8 one[4] = { 0x00 }; // the value 1 as an array
 	one[3] = 0x01;
 
 	int8_t i = 3,cnt_i = 0;
 	while(i >=0)
 	{
-		out[i] = count[i] + one[i] + carry; // 마지막 배열 끼리 순차적으로 더해주면서 carry를 계산한다.
+		out[i] = count[i] + one[i] + carry; // add byte by byte from the last one, propagating the carry.
 		if (out[i] < count[i])
 		carry = 1;
 		else
@@ -454,7 +454,7 @@ void Make_LUT_Face_Light(u8 LUT_FL[4][4][256],u8* userkey,u8* count)//! LUK Tabl
 
 	for (volatile int16_t cnt_k = 0; cnt_k < 4; cnt_k++)
 	{
-		for (volatile int16_t cnt_i = 0; cnt_i < 5 ; cnt_i++)                      //! check BLOCKSIZE 블록size가 256넘어가면 그냥 256이라 써주면된다.
+		for (volatile int16_t cnt_i = 0; cnt_i < 5 ; cnt_i++)                      //! check BLOCKSIZE: if the block size is above 256, just write 256 here.
 		{
 			
 			round = 0x00;
@@ -557,7 +557,7 @@ void CRYPTO_ctr128_encrypt_FACE_Light(u8* inp, u8* out, u8 LUT_FL[4][4][256],u8 
 		}
 	}
 
-	if (paddingcnt != 0) // 패딩 함수.
+	if (paddingcnt != 0) // padding
 	{
 		for (cnt_j = 0; cnt_j < paddingcnt; cnt_j++)
 		{
@@ -569,7 +569,7 @@ void CRYPTO_ctr128_encrypt_FACE_Light(u8* inp, u8* out, u8 LUT_FL[4][4][256],u8 
 		}
 	}
 
-	for (cnt_i = 0; cnt_i < BLOCKSIZE; cnt_i++) //각각의 count마다 1더하기 해주고, 암호화 시킨다음에 PT와 XoR 해준다. CORE
+	for (cnt_i = 0; cnt_i < BLOCKSIZE; cnt_i++) //per block: increment count, encrypt it, XOR the result with PT. CORE
 	{
 		if (cnt_i != 0)
 		Count_Add_for_FACE_LIGHT(count);
@@ -594,17 +594,17 @@ void CRYPTO_ctr128_encrypt_FACE_Light(u8* inp, u8* out, u8 LUT_FL[4][4][256],u8 
 	}
 }
 
-void Count_Addition(u8 *count) //Count 배열에서 값을 1증가시키는 함수
+void Count_Addition(u8 *count) //increments the count array by 1
 {
-	int cnt_i, carry = 0;           //맨처음 Carry 값은 0
-	u8 out[16] = {0x00}; // 최종배열
-	u8 one[16] = {0x00}; // 0x01을 의미하는 배열
+	int cnt_i, carry = 0;           //initial carry is 0
+	u8 out[16] = {0x00}; // result array
+	u8 one[16] = {0x00}; // the value 1 as an array
 	one[15] = 0x01;
 
 	for (cnt_i = 15; cnt_i >= 0; cnt_i--)
 	{
-		out[cnt_i] = count[cnt_i] + one[cnt_i] + carry; // 마지막 배열 끼리 순차적으로 더해주면서 carry를 계산한다.
-		//만약 out의 결과값의 count값보다 작은 경우 carry가 발생했다. 만약 0xffffffff..인 경우 1을 더해주면 자동적으로 0x00상태로 돌아간다
+		out[cnt_i] = count[cnt_i] + one[cnt_i] + carry; // add byte by byte from the last one, propagating the carry.
+		//if out is smaller than count, a carry occurred. 0xff..ff + 1 wraps around to 0x00
 		if (out[cnt_i] < count[cnt_i])
 		carry = 1;
 		else
@@ -644,7 +644,7 @@ void CRYPTO_ctr128_encrypt(u8* inp, u8* out, u8 len, u8* usrkey, u8* count)//AES
 		}
 	}
 
-	if (paddingcnt != 0) // 패딩 함수.
+	if (paddingcnt != 0) // padding
 	{
 		for (cnt_j = 0; cnt_j < paddingcnt; cnt_j++)
 		{
@@ -656,7 +656,7 @@ void CRYPTO_ctr128_encrypt(u8* inp, u8* out, u8 len, u8* usrkey, u8* count)//AES
 		}
 	}
 
-	for (cnt_i = 0; cnt_i < BLOCKSIZE; cnt_i++) //각각의 count마다 1더하기 해주고, 암호화 시킨다음에 PT와 XoR 해준다. CORE
+	for (cnt_i = 0; cnt_i < BLOCKSIZE; cnt_i++) //per block: increment count, encrypt it, XOR the result with PT. CORE
 	{
 		if (cnt_i != 0)
 		Count_Addition(count);
@@ -707,7 +707,7 @@ void CRYPTO_ctr128_encrypt_asm(u8* inp, u8* out, u8 len, u8* usrkey, u8* count) 
 		}
 	}
 
-	if (paddingcnt != 0) // 패딩 함수.
+	if (paddingcnt != 0) // padding
 	{
 		for (cnt_j = 0; cnt_j < paddingcnt; cnt_j++)
 		{
@@ -719,7 +719,7 @@ void CRYPTO_ctr128_encrypt_asm(u8* inp, u8* out, u8 len, u8* usrkey, u8* count) 
 		}
 	}
 
-	for (cnt_i = 0; cnt_i < BLOCKSIZE; cnt_i++) //각각의 count마다 1더하기 해주고, 암호화 시킨다음에 PT와 XoR 해준다. CORE
+	for (cnt_i = 0; cnt_i < BLOCKSIZE; cnt_i++) //per block: increment count, encrypt it, XOR the result with PT. CORE
 	{
 		if (cnt_i != 0)
 		Count_Addition_Asm(count);

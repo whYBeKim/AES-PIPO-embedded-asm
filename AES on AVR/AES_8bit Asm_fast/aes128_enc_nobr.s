@@ -160,8 +160,8 @@ T3 = 24
 	ldi r20, 14 ;!!-------
 	add r26, r20 ;!!------
 
-	;2297 --> 14개 copy
-	;2303 --> 10개 copy
+	;2297 --> 14 copies
+	;2303 --> 10 copies
 	
 	// 0Round----------------------------------------------------------------------------------------
 	/* Round 0 (key whitening) for bytes 14 and 15 only. */
@@ -191,14 +191,14 @@ T3 = 24
 	 * S(x) ^ 2*S(x)), followed by AddRoundKey with the next 16 bytes at X.
 	 * Rounds 2..9 below repeat this block unchanged.
 	 */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -208,7 +208,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -218,7 +218,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -228,19 +228,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -250,7 +250,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -260,7 +260,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -270,21 +270,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -294,7 +294,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -304,7 +304,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -314,24 +314,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -341,7 +341,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -351,7 +351,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -361,13 +361,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 1Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -381,14 +381,14 @@ T3 = 24
 	//2 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -398,7 +398,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -408,7 +408,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -418,19 +418,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -440,7 +440,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -450,7 +450,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -460,21 +460,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -484,7 +484,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -494,7 +494,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -504,24 +504,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -531,7 +531,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -541,7 +541,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -551,7 +551,7 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	;mov ST31, T1
@@ -561,7 +561,7 @@ T3 = 24
 	;mov ST02, M2
 	movw ST12, T2
 	;mov ST23, M3
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 2Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -575,14 +575,14 @@ T3 = 24
 	//3 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -592,7 +592,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -602,7 +602,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -612,19 +612,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -634,7 +634,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -644,7 +644,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -654,21 +654,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -678,7 +678,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -688,7 +688,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -698,24 +698,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -725,7 +725,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -735,7 +735,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -745,13 +745,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 3Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -764,14 +764,14 @@ T3 = 24
 	//4 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -781,7 +781,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -791,7 +791,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -801,19 +801,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -823,7 +823,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -833,7 +833,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -843,21 +843,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -867,7 +867,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -877,7 +877,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -887,24 +887,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -914,7 +914,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -924,7 +924,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -934,13 +934,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 4Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -953,14 +953,14 @@ T3 = 24
 	//5 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -970,7 +970,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -980,7 +980,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -990,19 +990,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -1012,7 +1012,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1022,7 +1022,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -1032,21 +1032,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -1056,7 +1056,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1066,7 +1066,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -1076,24 +1076,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -1103,7 +1103,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1113,7 +1113,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -1123,13 +1123,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 5Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -1142,14 +1142,14 @@ T3 = 24
 	//6 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -1159,7 +1159,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1169,7 +1169,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -1179,19 +1179,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -1201,7 +1201,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1211,7 +1211,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -1221,21 +1221,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -1245,7 +1245,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1255,7 +1255,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -1265,24 +1265,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -1292,7 +1292,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1302,7 +1302,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -1312,13 +1312,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 6Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -1331,14 +1331,14 @@ T3 = 24
 	//7 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -1348,7 +1348,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1358,7 +1358,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -1368,19 +1368,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -1390,7 +1390,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1400,7 +1400,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -1410,21 +1410,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -1434,7 +1434,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1444,7 +1444,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -1454,24 +1454,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -1481,7 +1481,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1491,7 +1491,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -1501,13 +1501,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 7Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -1521,14 +1521,14 @@ T3 = 24
 	//8 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -1538,7 +1538,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1548,7 +1548,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -1558,19 +1558,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -1580,7 +1580,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1590,7 +1590,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -1600,21 +1600,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -1624,7 +1624,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1634,7 +1634,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -1644,24 +1644,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -1671,7 +1671,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1681,7 +1681,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -1691,13 +1691,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 8Round Key*/
 	.irp row, 0, 1, 2, 3
@@ -1710,14 +1710,14 @@ T3 = 24
 	//9 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
-	//! 1번째 열 시작
+	//! column 1 start
 	mov r30, ST00 
 	ld  M1, Z 
 	mov M2, M1
 	mov M3, M2 
 	mov r28, ST00
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST11
 	ld  T0, Z
@@ -1727,7 +1727,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 1, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 done
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1737,7 +1737,7 @@ T3 = 24
 	mov r28, ST22
 	ld  T0, Y
 	eor M1, T0
-	eor M2, T0 ;1, 3, 2, 1 완료
+	eor M2, T0 ;1, 3, 2, 1 done
 
 	mov r30, ST33
 	ld  T0, Z
@@ -1747,19 +1747,19 @@ T3 = 24
 	mov r28, ST33
 	ld  T0, Y
 	eor M2, T0
-	eor M3, T0 ;1, 1, 3, 2 완료
+	eor M3, T0 ;1, 1, 3, 2 done
 
 	mov ST00, M0
-	//! 1번째 열 완료
+	//! column 1 done
 
-	//! 2번째 열 시작
+	//! column 2 start
 	mov r30, ST10 
 	ld  T1, Z 
 	mov T2, T1
 	mov T3, T2 
 	mov r28, ST10
 	ld  T0, Y
-	eor T3, T0 ; 2, 1, 1, 3 완료
+	eor T3, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST21
 	ld  M0, Z
@@ -1769,7 +1769,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1779,7 +1779,7 @@ T3 = 24
 	mov r28, ST32
 	ld  M0, Y
 	eor T1, M0
-	eor T2, M0 ;1, 3, 2, 1 완료
+	eor T2, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST03
 	ld  M0, Z
@@ -1789,21 +1789,21 @@ T3 = 24
 	mov r28, ST03
 	ld  M0, Y
 	eor T2, M0
-	eor T3, M0 ;1, 1, 3, 2 완료
+	eor T3, M0 ;1, 1, 3, 2 done
 
 	movw ST10, T0
 	;mov ST11, T1
 	mov ST03, M3
-	//! 2번째 열 완료
+	//! column 2 done
 
-	//! 3번째 열 시작
+	//! column 3 start
 	mov r30, ST20 
 	ld  T0, Z 
 	mov T1, T0
 	mov M3, T1 
 	mov r28, ST20
 	ld  M0, Y
-	eor M3, M0 ; 2, 1, 1, 3 완료
+	eor M3, M0 ; 2, 1, 1, 3 done
 
 	mov r30, ST31
 	ld  r25, Z
@@ -1813,7 +1813,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 1, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 done
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1823,7 +1823,7 @@ T3 = 24
 	mov r28, ST02
 	ld  r25, Y
 	eor T0, r25
-	eor T1, r25;1, 3, 2, 1 완료
+	eor T1, r25;1, 3, 2, 1 done
 
 	mov r30, ST13
 	ld  r25, Z
@@ -1833,24 +1833,24 @@ T3 = 24
 	mov r28, ST13
 	ld  r25, Y
 	eor T1, r25
-	eor M3, r25 ;1, 1, 3, 2 완료
+	eor M3, r25 ;1, 1, 3, 2 done
 
 	mov ST20, M0
 	mov ST21, T0
 	mov ST22, T1
 	mov ST13, T3
-	//! 3번째 열 완료
+	//! column 3 done
 
 
 
-	//! 4번째 열 시작
+	//! column 4 start
 	mov r30, ST30 
 	ld  T1, Z 
 	mov T3, T1
 	mov r25, T3 
 	mov r28, ST30
 	ld  T0, Y
-	eor r25, T0 ; 2, 1, 1, 3 완료
+	eor r25, T0 ; 2, 1, 1, 3 done
 
 	mov r30, ST01
 	ld  M0, Z
@@ -1860,7 +1860,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 1, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 done
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1870,7 +1870,7 @@ T3 = 24
 	mov r28, ST12
 	ld  M0, Y
 	eor T1, M0
-	eor T3, M0 ;1, 3, 2, 1 완료
+	eor T3, M0 ;1, 3, 2, 1 done
 
 	mov r30, ST23
 	ld  M0, Z
@@ -1880,13 +1880,13 @@ T3 = 24
 	mov r28, ST23
 	ld  M0, Y
 	eor T3, M0
-	eor r25, M0 ;1, 1, 3, 2 완료
+	eor r25, M0 ;1, 1, 3, 2 done
 
 	movw ST30, T0
 	movw ST32, T3
 	movw ST01, M1
 	movw ST12, T2
-	//! 4번째 열 완료
+	//! column 4 done
 
 	/* 9Round Key*/
 	.irp row, 0, 1, 2, 3

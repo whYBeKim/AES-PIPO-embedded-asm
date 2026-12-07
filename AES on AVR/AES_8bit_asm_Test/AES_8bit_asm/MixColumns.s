@@ -2,8 +2,8 @@
 /*
  * MixColumns.s
  *
- * Created: 2020-03-25 오후 2:11:23
- *  Author: 김영범
+ * Created: 2020-03-25 2:11:23 PM
+ *  Author: YoungBeom Kim
  */ 
 /*
  * void MixColumns_asm(u8 *state): AES MixColumns in place, one column per

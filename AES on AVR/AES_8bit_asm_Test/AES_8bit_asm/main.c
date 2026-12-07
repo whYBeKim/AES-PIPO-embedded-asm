@@ -1,8 +1,8 @@
 /*
 * AES_8bit_asm.c
 *
-* Created: 2020-03-25 오전 11:21:43
-* Author : 김영범
+* Created: 2020-03-25 11:21:43 AM
+* Author : YoungBeom Kim
 */
 /*
  * Driver for the FACE-Light AES-128-CTR experiment (ATmega128): fills the

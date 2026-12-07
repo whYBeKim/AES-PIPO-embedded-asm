@@ -2,8 +2,8 @@
 /*
  * Subbyte_ShiftRow.s
  *
- * Created: 2020-04-08 오전 9:32:29
- *  Author: 김영범
+ * Created: 2020-04-08 9:32:29 AM
+ *  Author: YoungBeom Kim
  */ 
 /*
  * void Subbyte_ShiftRows_asm(u8 *state): SubBytes followed by ShiftRows, in

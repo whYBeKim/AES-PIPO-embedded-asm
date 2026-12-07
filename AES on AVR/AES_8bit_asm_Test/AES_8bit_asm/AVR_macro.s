@@ -2,8 +2,8 @@
 /*
  * AVR_macro.s
  *
- * Created: 2020-04-08 오전 11:24:14
- *  Author: 김영범
+ * Created: 2020-04-08 11:24:14 AM
+ *  Author: YoungBeom Kim
  */ 
 /*
  * Register save/restore macros for this project's assembly:

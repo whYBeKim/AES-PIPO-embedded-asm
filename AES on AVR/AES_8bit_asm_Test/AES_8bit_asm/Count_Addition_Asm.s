@@ -2,8 +2,8 @@
 /*
  * Count_Addition_Asm.s
  *
- * Created: 2020-04-08 오전 11:37:19
- *  Author: 김영범
+ * Created: 2020-04-08 11:37:19 AM
+ *  Author: YoungBeom Kim
  */ 
 /*
  * void Count_Addition_Asm(u8 *count): adds 1 to the 32-bit big-endian

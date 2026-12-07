@@ -2,8 +2,8 @@
 /*
  * MixColumns_asm_Progm.s
  *
- * Created: 2020-04-08 오전 11:24:35
- *  Author: 김영범
+ * Created: 2020-04-08 11:24:35 AM
+ *  Author: YoungBeom Kim
  */ 
 /*
  * void MixColumns_asm_Progm(u8 *state): AES MixColumns in place with xtime
