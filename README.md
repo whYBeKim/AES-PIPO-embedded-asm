@@ -13,8 +13,8 @@ constrained devices: 8-bit AVR, 32-bit RISC-V (RV32I) and ARM Cortex-M4.
 | AES key expansion | AVR (ATmega328P) | `AES on AVR/AES_8bit Asm_fast/aes_keyschedule-asm.s` | AVR-Crypto-Lib, S-box read from RAM | Used by all three encryption variants |
 | AES-128, AES-128-CTR | AVR (ATmega128) | `AES on AVR/AES_8bit_asm_Test/` | C with assembly parts, FACE-Light CTR experiment | Development test bench |
 | PIPO-64/128 | AVR (ATmega128) | `PIPO on embedded device/8-bit AVR/PIPO_AVR/Asm.s` | Bitsliced, one block, round keys on the fly | Ciphertext written back little-endian |
-| PIPO-64/128 | RV32I | `PIPO on embedded device/32-bit RISC-V/PIPO_ver1.S` | One block | s2–s11 not restored |
-| PIPO-64/128 | RV32I | `PIPO on embedded device/32-bit RISC-V/PIPO_ver2.S` | Four blocks in parallel (one per byte lane) | Output block order reversed; s2–s11 not restored |
+| PIPO-64/128 | RV32I | `PIPO on embedded device/32-bit RISC-V/PIPO_ver1.S` | One block | Only RV32I instructions |
+| PIPO-64/128 | RV32I | `PIPO on embedded device/32-bit RISC-V/PIPO_ver2.S` | Four blocks in parallel (one per byte lane) | Output block order reversed |
 | PIPO-64/128 | Cortex-M4 | `PIPO on embedded device/32-bit ARM Cortex-M4/PIPO_ver1.s` | One block, precomputed round keys | Keil armasm syntax |
 | PIPO-64/128 | Cortex-M4 | `PIPO on embedded device/32-bit ARM Cortex-M4/PIPO_ver2.s` | Four blocks in parallel (one per byte lane) | Keil armasm syntax |
 

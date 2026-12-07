@@ -15,9 +15,9 @@
  *   half), odd rounds a6:a7 (high half); the round number s11 is XORed into
  *   the lowest state byte.
  *
- * Registers: does NOT follow the RISC-V calling convention: s2-s11
- *   (callee-saved) are overwritten and not restored, so call it through a
- *   wrapper that saves them. Also uses t-registers and a4-a7. No stack use.
+ * Registers: follows the RISC-V calling convention: s2-s11 (callee-saved)
+ *   are stored in a 48-byte stack frame and restored before returning.
+ *   Also uses t-registers and a4-a7.
  *   Only RV32I instructions are used.
  * State: s2..s9 = PT0..PT7 = X[0]..X[7], X[0] = least significant byte.
  *   Bits above bit 7 may hold garbage: pbox masks PT1..PT7 to 8 bits before
@@ -228,6 +228,19 @@
 
 enc_round:
 
+//SAVE: s2-s11 are callee-saved (RISC-V calling convention); 48 bytes keeps sp 16-byte aligned
+    addi sp, sp, -48
+    sw s2, 0(sp)
+    sw s3, 4(sp)
+    sw s4, 8(sp)
+    sw s5, 12(sp)
+    sw s6, 16(sp)
+    sw s7, 20(sp)
+    sw s8, 24(sp)
+    sw s9, 28(sp)
+    sw s10, 32(sp)
+    sw s11, 36(sp)
+
 //SETTING
     li s10, 0x01 //for roundnum(+1)
     li t0, 0x08 //shift tmp
@@ -360,6 +373,18 @@ enc_round:
 //END STORE DATA
 
 /**************Round END****************/
+//RESTORE s2-s11
+    lw s2, 0(sp)
+    lw s3, 4(sp)
+    lw s4, 8(sp)
+    lw s5, 12(sp)
+    lw s6, 16(sp)
+    lw s7, 20(sp)
+    lw s8, 24(sp)
+    lw s9, 28(sp)
+    lw s10, 32(sp)
+    lw s11, 36(sp)
+    addi sp, sp, 48
     ret
 
 ///////////////////////////////////////////////
