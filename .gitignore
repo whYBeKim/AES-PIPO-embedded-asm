@@ -1,0 +1,18 @@
+# Atmel Studio / Visual Studio
+.vs/
+Debug/
+Release/
+*.atsuo
+
+# Build outputs
+*.elf
+*.hex
+*.eep
+*.lss
+*.map
+*.srec
+*.o
+*.d
+
+# macOS
+.DS_Store
