@@ -1,3 +1,29 @@
+/*
+ * PIPO-64/128 encryption for RV32I, four 64-bit blocks in parallel (GNU as,
+ * preprocessed .S). Byte i of the four blocks shares one 32-bit register,
+ * one block per byte lane. Compared with PIPO_ver1.S, round-key bytes are
+ * broadcast to all four lanes and the P-layer takes its lane masks
+ * (0x01010101, ...) from MASKING_TABLE in .data.
+ *
+ * void enc_round(u8 *text, const u8 *key);   a0 = text, a1 = key
+ *   text: 32 bytes = four 8-byte blocks, each big-endian, encrypted in
+ *         place. The block order is REVERSED on output: the block read from
+ *         text + 8*b is written to text + 8*(3-b).
+ *   key : 16 bytes = four little-endian 32-bit words {K1, K0, K3, K2}, where
+ *         K0 is the least significant word of the 128-bit key (MASTER_KEY[0]
+ *         of the reference code). For the reference test vector:
+ *         {0x7E1D20AD, 0x2E152297, 0x6DC416DD, 0x779428D2}.
+ *   Round keys are formed on the fly: even rounds use a4:a5 (low 64-bit
+ *   half), odd rounds a6:a7 (high half); the round number s11 is XORed into
+ *   the lowest state byte.
+ *
+ * Registers: does NOT follow the RISC-V calling convention: s2-s11
+ *   (callee-saved) are overwritten and not restored, so call it through a
+ *   wrapper that saves them. Also uses t-registers and a4-a7. No stack use.
+ *   Only RV32I instructions are used.
+ *   t2 holds the MASKING_TABLE address.
+ * State: s2..s9 = X[0]..X[7] for all four blocks.
+ */
 .data
 
 MASKING_TABLE:
@@ -8,6 +34,8 @@ MASKING_TABLE:
 
 .text
 
+// AddRoundKey: each key byte is masked into TMP2 and replicated into all four
+// byte lanes of TMP1 before the XOR; mapping as in PIPO_ver1.S.
 //KEY ADD
 .macro AddRoundKey PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP0, TMP1, TMP2, MK0, MK1, RCON, SHT, MSK
 
@@ -109,6 +137,8 @@ MASKING_TABLE:
     xor  \PT3, \PT3, \TMP1
 .endm
 
+// S-layer, bitsliced: one 8-bit PIPO S-box per bit position of PT0..PT7
+// (PT7 = MSB of each S-box input), same sequence as the reference code.
 //SLAYER
 .macro sbox PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP0, TMP1, TMP2, TMP3, MSK, SHT
 //S5_1
@@ -175,6 +205,8 @@ MASKING_TABLE:
     add \PT5, \TMP2, zero
 .endm
 
+// R-layer: rotate every byte lane of PTi left by (0,7,4,3,6,5,1,2)[i],
+// using per-lane masks from MASKING_TABLE (NOT = 0xFFFFFFFF).
 //PLAYER
 .macro pbox PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP0, TMP1, TMP2, NOT, TABLE
     la \TABLE, MASKING_TABLE
@@ -285,6 +317,8 @@ enc_round:
     li t1, 0xff //masking
     xor s11, s11, s11 //round_tmp(s11 = 0)
 
+// Load the four blocks; after each block the registers are shifted left by
+// 8, so block 0 ends in bits 31..24 and block 3 in bits 7..0.
 //LOAD DATA
     lw t3, 0(a0) //PT1
     lw t4, 4(a0)
@@ -480,6 +514,8 @@ enc_round:
     AddRoundKey s2, s3, s4, s5, s6, s7, s8, s9, t3, t4, t5, a6, a7, s11, t0, t1
 //ROUND END
 
+// Store bits 7..0 first, at text+0, then shift right by 8: block 3's result
+// goes to text+0 and block 0's to text+24.
 //STORE DATA
     sb s9, (a0) //CT1
     sb s8, 1(a0)

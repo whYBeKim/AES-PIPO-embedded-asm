@@ -31,6 +31,33 @@
  * in r0-r15 and r2-r17 are no longer saved.
  */
 
+/*
+ * AES-128/192/256 encryption for 8-bit AVR (avr-gcc; the Atmel Studio project
+ * targets ATmega328P). Round keys come from aes_keyschedule-asm.s.
+ *
+ * Entry points (arguments in avr-gcc registers):
+ *   void aes128_enc(void *state, aes128_ctx_t *ctx);   state: r24:r25, ctx: r22:r23
+ *   void aes192_enc(void *state, aes192_ctx_t *ctx);
+ *   void aes256_enc(void *state, aes256_ctx_t *ctx);
+ *   aes_encrypt_core: state r24:r25, round keys r22:r23, number of rounds r20.
+ *   The 16-byte block at state is encrypted in place.
+ *
+ * Registers: state in r0-r15, temporaries in r16-r23 and r25, round counter
+ *   in r24, X = round-key pointer, Z/Y = S-box/MIX2 table pointers.
+ *   r28:r29 are saved and restored. NOT avr-gcc ABI compliant: r2-r17 are
+ *   overwritten and not restored, and r1 (zero register) is not cleared on
+ *   return. Call it from C through a wrapper that saves r2-r17 and clears r1.
+ *
+ * Data layout: SBOX_TABLE = S(x) and MIX2_TABLE = 2*S(x) (GF(2^8) doubling
+ *   of the S-box output) are 256-byte tables in .data, i.e. in RAM. Addresses
+ *   are formed as hi8(table):x (r31 or r29 = table page, r30 or r28 = x), so
+ *   both tables must start on a 256-byte boundary. Nothing here enforces that
+ *   (no .balign): it holds when this object's .data is linked first, which puts
+ *   SBOX_TABLE at the start of RAM (0x0100 on ATmega328P) and MIX2_TABLE right
+ *   after it. The tables reach RAM through avr-libc's __do_copy_data, which is
+ *   only linked if some C file has initialized data; otherwise link with
+ *   -Wl,-u,__do_copy_data.
+ */
 //.arch atmega128
 .data
 
@@ -93,6 +120,7 @@ aes192_enc:
 aes128_enc:
 	ldi r20, 10
 
+/* Block byte 4*c+r (AES state column c, row r) is kept in register STcr. */
 ST00 =	0
 ST01 =  1
 ST02 =  2
@@ -146,6 +174,11 @@ aes_encrypt_core:
 	ldi r31, hi8(SBOX_TABLE)	
 	ldi r29, hi8(MIX2_TABLE)
 	
+	/*
+	 * AddRoundKey: XOR the next 16 round-key bytes (X+) into the state. Runs
+	 * for the initial key whitening and after every round. T is set only after
+	 * the last round, in which case the state is stored and the function returns.
+	 */
 	/* key whitening */
 1:
 	.irp row, 0, 1, 2, 3
@@ -171,12 +204,17 @@ exit:
 	ret
 
 2:	
+	/* CTR = rounds left; when it reaches 0 the last round (label 4) runs. */
 	dec CTR
 	brne 3f
 	breq 4f
 
 	/* encryption loop */ 
 	/* for last round */
+	/*
+	 * Last round: SubBytes + ShiftRows only (SBOX_TABLE lookups through Z),
+	 * then set T so that the AddRoundKey at label 1 stores and returns.
+	 */
 4:
 	mov r30, ST00
 	ld ST00, Z
@@ -225,6 +263,15 @@ exit:
 3:
 	/* encryption loop */ 
 	/* Shift Row and Subbyte , Mixcolumns */
+	/*
+	 * Rounds 1..Nr-1: SubBytes, ShiftRows and MixColumns for one output column
+	 * at a time. For an input byte x the code loads S(x) through Z (SBOX_TABLE)
+	 * and 2*S(x) through Y (MIX2_TABLE); 3*S(x) is S(x) ^ 2*S(x). Output column
+	 * c uses the bytes ShiftRows moves into it: ST(c,0), ST(c+1,1), ST(c+2,2),
+	 * ST(c+3,3), indices mod 4. The "a, b, c, d 완료" notes give the MixColumns
+	 * coefficients that input byte contributes to output rows 0..3. Results are
+	 * written back once the input bytes they overwrite are no longer needed.
+	 */
 	//! 1번째 열 시작
 	mov r30, ST00 
 	ld  M1, Z 
@@ -242,7 +289,7 @@ exit:
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -284,7 +331,7 @@ exit:
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -328,7 +375,7 @@ exit:
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -375,7 +422,7 @@ exit:
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z

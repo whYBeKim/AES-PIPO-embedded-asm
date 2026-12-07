@@ -4,6 +4,34 @@
 * Created: 2020-03-25 오전 11:22:41
 *  Author: 김영범
 */
+/*
+ * AES-128 encryption for ATmega128 in C, variants that call the assembly
+ * routines, and AES-128-CTR experiments.
+ *
+ * Tables in flash (PROGMEM, 256-byte aligned): Rcon, sbox (AES S-box),
+ * sbox2 (2*x in GF(2^8), read by MixColumns_asm_Progm.s), sbox3 (3*x, not
+ * used). keyScheduling() replaces the round key in place by the next one
+ * (on-the-fly key schedule), so only the 16-byte user key is stored.
+ *
+ *   AES_encrypt            C only
+ *   AES_encrypt_asm        C with MixColumns_asm (MixColumns.s)
+ *   AES_encrypt_asm_Progm  C with Subbyte_ShiftRows_asm and MixColumns_asm_Progm
+ * All three take (in, out, key) and compute AES-128 encryption.
+ *
+ * CTR drivers: CRYPTO_ctr128_encrypt (AES_encrypt; Count_Addition increments
+ * the whole 16-byte counter), CRYPTO_ctr128_encrypt_asm (AES_encrypt_asm_Progm;
+ * Count_Addition_Asm increments bytes 12..15 only) and
+ * CRYPTO_ctr128_encrypt_FACE_Light. Each one first resets the counter to zero
+ * and pads a partial last block with the byte value 16 - (len % 16).
+ *
+ * FACE-Light: Make_LUT_Face_Light() stores, for k = 0..3 and v = 0..4, four
+ * bytes of the state after round 1 and the SubBytes of round 2, computed for
+ * the counter block whose byte 3-k is v and whose other bytes are 0, in
+ * LUT_FL[k][0..3][v] (state column k+1 for k < 3, column 0 for k = 3).
+ * AES_encrypt_FACE_Light() rebuilds that state from LUT_FL, indexed by input
+ * bytes 0..3, and continues from ShiftRows of round 2; it does not read input
+ * bytes 4..15.
+ */
 #include "AES_header.h"
 
 const u8 Rcon[13]PROGMEM ALIGN_ZH = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36, 0x6c, 0xd8, 0xab};

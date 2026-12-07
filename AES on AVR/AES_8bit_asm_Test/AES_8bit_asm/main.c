@@ -4,6 +4,13 @@
 * Created: 2020-03-25 오전 11:21:43
 * Author : 김영범
 */
+/*
+ * Driver for the FACE-Light AES-128-CTR experiment (ATmega128): fills the
+ * EEPROM table LUT_FL (4 x 4 x 256 bytes) with Make_LUT_Face_Light(), then
+ * encrypts BLOCKSIZE blocks with CRYPTO_ctr128_encrypt_FACE_Light(). The
+ * commented-out calls select the other implementations in AES_fun.c.
+ * Results are not checked here.
+ */
 #include "AES_header.h"
 
 EEMEM  u8 LUT_FL[4][4][256]  = {{{0x00}}};

@@ -1,6 +1,32 @@
 
+/*
+ * PIPO-64/128 encryption for RV32I, one 64-bit block (GNU as, preprocessed .S).
+ * PIPO_ver1.S vs PIPO_ver2.S: ver1 encrypts one block with one state byte
+ * per register; ver2 encrypts four blocks, one per byte lane.
+ *
+ * void enc_round(u8 *text, const u8 *key);   a0 = text, a1 = key
+ *   text: 8 bytes, big-endian (text[0] = most significant byte), encrypted
+ *         in place.
+ *   key : 16 bytes = four little-endian 32-bit words {K1, K0, K3, K2}, where
+ *         K0 is the least significant word of the 128-bit key (MASTER_KEY[0]
+ *         of the reference code). For the reference test vector:
+ *         {0x7E1D20AD, 0x2E152297, 0x6DC416DD, 0x779428D2}.
+ *   Round keys are formed on the fly: even rounds use a4:a5 (low 64-bit
+ *   half), odd rounds a6:a7 (high half); the round number s11 is XORed into
+ *   the lowest state byte.
+ *
+ * Registers: does NOT follow the RISC-V calling convention: s2-s11
+ *   (callee-saved) are overwritten and not restored, so call it through a
+ *   wrapper that saves them. Also uses t-registers and a4-a7. No stack use.
+ *   Only RV32I instructions are used.
+ * State: s2..s9 = PT0..PT7 = X[0]..X[7], X[0] = least significant byte.
+ *   Bits above bit 7 may hold garbage: pbox masks PT1..PT7 to 8 bits before
+ *   rotating and SB stores only the low byte.
+ */
 .text
 
+// AddRoundKey: bytes 0..3 of MK0 go to PT4..PT7, bytes 0..3 of MK1 (with
+// RCON XORed into byte 0) to PT0..PT3. The AND into TMP2 is not used here.
 //KEY ADD
 .macro AddRoundKey PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP0, TMP1, TMP2, MK0, MK1, RCON, SHT, MSK
 
@@ -38,6 +64,8 @@
     xor  \PT3, \PT3, \TMP0
 .endm
 
+// S-layer, bitsliced: one 8-bit PIPO S-box per bit position of PT0..PT7
+// (PT7 = MSB of each S-box input), same sequence as the reference code.
 //SLAYER
 .macro sbox PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP0, TMP1, TMP2, TMP3, MSK, SHT
 //S5_1
@@ -104,6 +132,7 @@
     add \PT5, \TMP2, zero
 .endm
 
+// R-layer: rotate PTi left by (0,7,4,3,6,5,1,2)[i] within its low byte.
 //PLAYER
 .macro pbox PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP0, TMP1, TMP2, NOT
 
@@ -158,6 +187,7 @@
 
 .endm
 
+// The two macros below are not used in this file.
 //SHIFT TEXT
 .macro PT0, PT1, PT2, PT3, PT4, PT5, PT6, PT7, TMP
     sll \PT0, \PT0, \TMP
@@ -204,6 +234,7 @@ enc_round:
     li t1, 0xff //masking
     xor s11, s11, s11 //round_tmp(s11 = 0)
 
+// text[0..3] -> PT7..PT4, text[4..7] -> PT3..PT0 (big-endian block).
 //LOAD DATA
     lw t3, 0(a0) //PT1
     lw t4, 4(a0)
@@ -225,6 +256,8 @@ enc_round:
     srl t4, t4, t0
 //END DATA LOAD
 
+// a4:a5 = key bytes 0..7 (low half, even rounds), a6:a7 = key bytes 8..15
+// (high half, odd rounds); layout in the header comment.
 //LOAD MASTERKEY
     lw a4, (a1)
     lw a5, 4(a1)

@@ -4,6 +4,15 @@
 * Created: 2020-03-25 오전 11:22:13
 *  Author: 김영범
 */
+/*
+ * Declarations for the AES-128 test bench in AES_fun.c and the *.s files:
+ * C reference (SubByte, ShiftRow, MixColumns, AddRoundKey, keyScheduling,
+ * AES_encrypt), versions with assembly parts (AES_encrypt_asm,
+ * AES_encrypt_asm_Progm) and AES-CTR drivers (C, assembly, FACE-Light).
+ * The key size is fixed to 128 bits (Nk = 4, AES_MAXNR = 10). BLOCKSIZE is
+ * the number of 16-byte CTR blocks. ALIGN_ZH aligns a table to 256 bytes so
+ * that assembly code can address entry x as hi8(table):x.
+ */
 
 #ifndef AES_HEADER_H_
 #define AES_HEADER_H_

@@ -28,6 +28,11 @@
  * Modified by YoungBeom Kim, 2020: added typedef u8; aes_cipher_state_t commented out.
  */
 
+/*
+ * Context types for the AVR AES code: Nr+1 round keys of 16 bytes
+ * (Nr = 10, 12, 14), written by aes*_init (aes_keyschedule-asm.s) and read by
+ * the encryption routines. u8 is used by main.c.
+ */
 #ifndef AES_TYPES_H_
 #define AES_TYPES_H_
 

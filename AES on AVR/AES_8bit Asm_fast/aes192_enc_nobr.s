@@ -31,6 +31,31 @@
  * applied to bytes 14-15 only.
  */
 
+/*
+ * AES-192 encryption for 8-bit AVR, fully unrolled: there is no branch,
+ * jump or call instruction between the entry point and RET. Same table
+ * method as aes_enc-asm.s (SBOX_TABLE = S(x), MIX2_TABLE = 2*S(x); this file
+ * has its own copies), with the state registers rearranged so that results
+ * can be moved in pairs with MOVW.
+ *
+ * Entry: void aes192_enc_nobr(void *state, aes192_ctx_t *ctx);
+ *   state: r24:r25 (16 bytes, encrypted in place); ctx: r22:r23, the 13
+ *   round keys written by aes192_init. r20 is not an input.
+ *
+ * Precondition: round 0 (key whitening) is applied to bytes 14 and 15 only;
+ *   the code skips the first 14 bytes of round key 0. The caller passes a
+ *   block whose bytes 0..13 are already XORed with round key 0
+ *   (ctx->key[0].ks[0..13]); the result is then the AES-192 ciphertext.
+ *
+ * Registers: state in r0-r15 (see the STcr assignments below), temporaries
+ *   in r16-r25. r28:r29 are saved and restored. NOT avr-gcc ABI compliant:
+ *   r2-r17 are overwritten and not restored, r1 is not cleared on return.
+ *
+ * Data layout: SBOX_TABLE and MIX2_TABLE must start on a 256-byte boundary
+ *   and need .data copy-down; see the notes in aes_enc-asm.s. Each
+ *   aes*_enc_nobr.s carries its own 512 bytes of tables, so link only the
+ *   variant you use (--gc-sections drops the others if they are unreferenced).
+ */
 //.arch atmega128
 .data
 
@@ -83,6 +108,7 @@ MIX2_TABLE:
 .global aes192_enc_nobr
 aes192_enc_nobr:
 
+/* Block byte 4*c+r (AES state column c, row r) is kept in register STcr. */
 ST00 =	1
 ST01 =  2
 ST02 =  3
@@ -110,7 +136,7 @@ T3 = 24
 /*
  * param state:  r24:r25
  * param ks:     r22:r23
- * param rounds: r20   
+ * (no rounds parameter: r20 is scratch here)
  */
 	//push_range 0, 15
 	push r28
@@ -130,6 +156,7 @@ T3 = 24
 	ldi r31, hi8(SBOX_TABLE)	
 	ldi r29, hi8(MIX2_TABLE)
 
+	/* Skip round-key bytes 0..13: the caller has applied them (see header). */
 	ldi r20, 14 ;!!-------
 	add r26, r20 ;!!------
 
@@ -137,6 +164,7 @@ T3 = 24
 	;2303 --> 10개 copy
 	
 	// 0Round----------------------------------------------------------------------------------------
+	/* Round 0 (key whitening) for bytes 14 and 15 only. */
 	/*.irp row, 0, 1, 2, 3
 		.irp col, 0, 1, 2, 3
 			ld r16, X+
@@ -157,6 +185,12 @@ T3 = 24
 	//1 Round------------------------------------------------------------------------------------------
 	
 	/* Shift Row and Subbyte , Mixcolumns */
+	/*
+	 * One full round: SubBytes, ShiftRows and MixColumns per output column,
+	 * as in aes_enc-asm.s (S(x) through Z, 2*S(x) through Y, 3*S(x) =
+	 * S(x) ^ 2*S(x)), followed by AddRoundKey with the next 16 bytes at X.
+	 * Rounds 2..11 below repeat this block unchanged.
+	 */
 	//! 1번째 열 시작
 	mov r30, ST00 
 	ld  M1, Z 
@@ -174,7 +208,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -216,7 +250,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -259,7 +293,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -306,7 +340,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -363,7 +397,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -405,7 +439,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -449,7 +483,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -496,7 +530,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -553,7 +587,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -595,7 +629,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -639,7 +673,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -686,7 +720,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -742,7 +776,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -784,7 +818,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -828,7 +862,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -875,7 +909,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -931,7 +965,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -973,7 +1007,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1017,7 +1051,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1064,7 +1098,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1120,7 +1154,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1162,7 +1196,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1205,7 +1239,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1252,7 +1286,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1308,7 +1342,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1350,7 +1384,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1393,7 +1427,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1440,7 +1474,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1497,7 +1531,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1539,7 +1573,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1582,7 +1616,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1629,7 +1663,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1685,7 +1719,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1727,7 +1761,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1770,7 +1804,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -1817,7 +1851,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -1873,7 +1907,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -1915,7 +1949,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -1958,7 +1992,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -2005,7 +2039,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -2061,7 +2095,7 @@ T3 = 24
 	mov r28, ST11
 	ld  T0, Y
 	eor M0, T0
-	eor M1, T0 ;3, 2, 2, 1 완료
+	eor M1, T0 ;3, 2, 1, 1 완료
 
 	mov r30, ST22
 	ld  T0, Z
@@ -2103,7 +2137,7 @@ T3 = 24
 	mov r28, ST21
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST32
 	ld  M0, Z
@@ -2146,7 +2180,7 @@ T3 = 24
 	mov r28, ST31
 	ld  r25, Y
 	eor M0, r25
-	eor T0, r25 ;3, 2, 2, 1 완료
+	eor T0, r25 ;3, 2, 1, 1 완료
 
 	mov r30, ST02
 	ld  r25, Z
@@ -2193,7 +2227,7 @@ T3 = 24
 	mov r28, ST01
 	ld  M0, Y
 	eor T0, M0
-	eor T1, M0 ;3, 2, 2, 1 완료
+	eor T1, M0 ;3, 2, 1, 1 완료
 
 	mov r30, ST12
 	ld  M0, Z
@@ -2232,6 +2266,7 @@ T3 = 24
 
 
 	// 12 Round--------------------------------------------------------------------------------------------
+	/* Last round: SubBytes + ShiftRows (no MixColumns), then the last round key. */
 	// Shift Row + Subbyte
 	mov r30, ST00
 	ld ST00, Z
@@ -2282,6 +2317,7 @@ T3 = 24
 	.endr
 
 	//ST
+	/* Store the state back to the caller's buffer (pointer saved on entry). */
 	pop r31
 	pop r30
 	.irp row, 0, 1, 2, 3

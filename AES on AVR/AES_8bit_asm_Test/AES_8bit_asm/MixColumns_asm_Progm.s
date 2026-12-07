@@ -5,6 +5,14 @@
  * Created: 2020-04-08 오전 11:24:35
  *  Author: 김영범
  */ 
+/*
+ * void MixColumns_asm_Progm(u8 *state): AES MixColumns in place with xtime
+ * read through LPM from the flash table sbox2 (2*x, AES_fun.c):
+ * out0 = 2*(a0 ^ a1) ^ a1 ^ a2 ^ a3, and the same pattern rotated for
+ * out1..out3. Z = hi8(sbox2):x, so sbox2 must be 256-byte aligned.
+ * Registers: regBackupAdd saves r0, r3-r8, r16, r17, r28-r31; r2 is
+ * overwritten and not saved (r2 is call-saved in the avr-gcc ABI).
+ */
 
  #include "AVR_macro.s"
 

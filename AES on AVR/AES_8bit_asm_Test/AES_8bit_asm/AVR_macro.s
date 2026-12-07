@@ -5,6 +5,13 @@
  * Created: 2020-04-08 오전 11:24:14
  *  Author: 김영범
  */ 
+/*
+ * Register save/restore macros for this project's assembly:
+ *   regBackupAdd / regRetriveveAdd   push/pop r0, r3-r8, r16, r17, r28-r31
+ *   regBackupAdd2 / regRetriveveAdd2 push/pop r0-r17, r28-r31
+ * The include guard tests AVR_macro but defines AVR_Amacro, so it does not
+ * guard anything; each source includes this file once.
+ */
 #ifndef AVR_macro
 #define AVR_Amacro
 .nolist

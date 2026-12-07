@@ -31,6 +31,17 @@
  * code otherwise unchanged.
  */
 
+/*
+ * Original AVR-Crypto-Lib AES encryption, renamed to *_origin so that it can
+ * be linked into the same image as the modified aes_enc-asm.s.
+ *
+ * Entry points: aes128_enc_origin / aes192_enc_origin / aes256_enc_origin
+ *   (state r24:r25, ctx r22:r23) and aes_encrypt_core_origin (state r24:r25,
+ *   round keys r22:r23, rounds r20). The block is encrypted in place.
+ * Registers: follows the avr-gcc ABI (r2-r17 and r28:r29 pushed and popped).
+ * S-box: aes_sbox in flash (aes_sbox-asm.s) read with LPM; MixColumns
+ *   doubles with shift + conditional XOR of 0x1b (xREDUCER).
+ */
 #include "avr-asm-macros.S"
 
 /*
@@ -67,6 +78,8 @@ T2= 4
 T3= 5
 SBOX_SAVE0 = 6
 SBOX_SAVE1 = 7
+/* STcr holds block byte 4*c+r (AES column c, row r); the "rows" in the
+   comments below are AES columns. */
 ST00 =  8
 ST01 =  9
 ST02 = 10

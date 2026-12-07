@@ -1,7 +1,23 @@
 ;PIPO in cortex M4
-;Parallel Plaintext : r2-r9
-;return address : r0(text), r1(master key)
-;temp : r0, r10, r11, r12
+;
+;PIPO-64/128 encryption of one 64-bit block for ARM Cortex-M4 (Thumb-2).
+;PIPO_ver1.s vs PIPO_ver2.s: ver1 holds one state byte per register; ver2
+;encrypts four blocks at once, one block per byte lane.
+;Keil armasm syntax (AREA/EXPORT/END, ';' comments). GNU as needs these
+;directives translated; the instructions themselves are unified syntax.
+;
+;void __PIPO(u8 *text, const u8 *rk);   r0 = text, r1 = rk
+;  text: 8 bytes, big-endian (text[0] = most significant byte), encrypted
+;        in place.
+;  rk:   14 precomputed round keys of 8 bytes (112 bytes). Round key r
+;        (r = 0..13) is the low 64-bit key half for even r and the high
+;        half for odd r, with r XORed into its lowest byte; each is stored
+;        as two little-endian 32-bit words {high word, low word}. There is
+;        no key schedule in this file.
+;Registers: r0-r12 are stored in a 52-byte stack frame and r2-r12 are
+;  restored before MOV PC, LR, so the AAPCS callee-saved r4-r11 survive.
+;State: r9..r2 = X[0]..X[7] (X[0] = least significant byte of the block);
+;  bit j of X[7]..X[0] is the j-th S-box input. Temporaries: r0, r10-r12.
 
 	AREA myCode, CODE
 		ENTRY
@@ -26,6 +42,7 @@ __PIPO
 	STR r12, [sp, #48]
 
 	;LOAD DATA
+	;text[0] -> r2 = X[7], ..., text[7] -> r9 = X[0]
 	LDRB r2, [r0] 	;load PT0
 	LDRB r3, [r0, #1]
 	LDRB r4, [r0, #2]
@@ -37,6 +54,7 @@ __PIPO
 	;LOAD DATA END
 	
 	;KEY ADD
+	;rk bytes 0..3 -> X[4]..X[7] (r5, r4, r3, r2), bytes 4..7 -> X[0]..X[3] (r9..r6)
 	MOV r10, #0
 	LDRB r10, [r1]
 	EOR r5, r10
@@ -58,6 +76,7 @@ __PIPO
 	
 	;ROUND 1	
 	;SLAYER
+	;bitsliced PIPO S-box (S5_1, S3, S5_2 of the reference code), r12 scratch
 	and r12, r2, r3
 	eor r4, r4, r12
 	and r12, r6, r4
@@ -111,6 +130,7 @@ __PIPO
 	;SLAYER END
 
 	;PLAYER
+	;rotate X[i] left by (0,7,4,3,6,5,1,2)[i]
 	AND r11, r8, #0x01 ;left rotation : 7 
 	AND r8, r8, #0xFE
 	LSR r8, r8, #1

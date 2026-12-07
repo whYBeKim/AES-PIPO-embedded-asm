@@ -28,6 +28,12 @@
  * Modified by YoungBeom Kim, 2020: renamed from aes_sbox-asm.S; table unchanged.
  */
 
+/*
+ * AES S-box in program memory (default .text section), 256-byte aligned so
+ * that Z = hi8(aes_sbox):x addresses S(x). Read with LPM by Avr_crypto_lib.S.
+ * aes_enc-asm.s, aes_keyschedule-asm.s and aes*_enc_nobr.s use their own RAM
+ * copies (SBOX_TABLE) instead.
+ */
  .balign 256
 .global aes_sbox
 aes_sbox:

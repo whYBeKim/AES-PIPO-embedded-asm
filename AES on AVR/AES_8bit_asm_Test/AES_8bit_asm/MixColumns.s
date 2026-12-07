@@ -5,6 +5,13 @@
  * Created: 2020-03-25 오후 2:11:23
  *  Author: 김영범
  */ 
+/*
+ * void MixColumns_asm(u8 *state): AES MixColumns in place, one column per
+ * loop pass. xtime(a ^ b) is (a ^ b) << 1 XOR (bit 7 * 0x1b), the product
+ * taken with MUL; it is at most 0x1b, so r1 stays 0.
+ * Registers: the local regBackupAdd saves r0, r3-r8, r16, r17, r28-r31.
+ * r2 is overwritten and not saved (r2 is call-saved in the avr-gcc ABI).
+ */
 
  .macro regBackupAdd
 	.irp i,0,3,4,5,6,7,8,16,17,28,29,30,31,

@@ -1,7 +1,23 @@
 ;PIPO in cortex M4
-;Parallel Plaintext : r2-r9
-;return address : r0(text), r1(master key)
-;temp : r0, r10, r11, r12
+;
+;PIPO-64/128 encryption of four 64-bit blocks in parallel for ARM Cortex-M4
+;(Thumb-2). Byte i of the four blocks shares one register (block 0 in bits
+;31..24, block 3 in bits 7..0). Compared with PIPO_ver1.s the S-layer code
+;is the same, each round-key byte is broadcast to the four lanes and the
+;P-layer masks are per lane (0x01010101, ...).
+;Keil armasm syntax (AREA/EXPORT/END, ';' comments). GNU as needs these
+;directives translated; the instructions themselves are unified syntax.
+;
+;void __PIPO(u8 *text, const u8 *rk);   r0 = text, r1 = rk
+;  text: 32 bytes = four 8-byte blocks, each big-endian, encrypted in
+;        place; block order is preserved.
+;  rk:   14 precomputed round keys of 8 bytes (112 bytes). Round key r
+;        (r = 0..13) is the low 64-bit key half for even r and the high
+;        half for odd r, with r XORed into its lowest byte; each is stored
+;        as two little-endian 32-bit words {high word, low word}. There is
+;        no key schedule in this file.
+;Registers: as PIPO_ver1.s (r2-r12 restored, 52-byte stack frame).
+;State: r9..r2 = X[0]..X[7] for all four blocks. Temporaries: r0, r10-r12.
 
 	AREA myCode, CODE
 		ENTRY
@@ -26,6 +42,7 @@ __PIPO
 	STR r12, [sp, #48]
 
 	;LOAD DATA
+	;block b = text[8b..8b+7]; each block is shifted up by 8 before the next is ORed in
 	LDRB r2, [r0] 	;load PT0
 	LDRB r3, [r0, #1]
 	LDRB r4, [r0, #2]
@@ -109,6 +126,7 @@ __PIPO
 	;LOAD DATA END
 	
 	;KEY ADD
+	;each rk byte is copied into all four byte lanes (r11) before the EOR
 	MOV r10, #0
 	MOV r11, #0
 	LDRB r10, [r1]
@@ -177,6 +195,7 @@ __PIPO
 	
 	;ROUND 1	
 	;SLAYER
+	;bitsliced PIPO S-box (S5_1, S3, S5_2 of the reference code), r12 scratch
 	and r12, r2, r3
 	eor r4, r4, r12
 	and r12, r6, r4
@@ -230,6 +249,7 @@ __PIPO
 	;SLAYER END
 
 	;PLAYER
+	;rotate every byte lane of X[i] left by (0,7,4,3,6,5,1,2)[i]
 	AND r11, r8, #0x01010101 ;left rotation : 7 
 	AND r8, r8, #0xFEFEFEFE
 	LSR r8, r8, #1

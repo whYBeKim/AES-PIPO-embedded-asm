@@ -5,6 +5,12 @@
  * Created: 2020-04-08 오전 11:37:19
  *  Author: 김영범
  */ 
+/*
+ * void Count_Addition_Asm(u8 *count): adds 1 to the 32-bit big-endian
+ * counter in count[12..15] (carry from byte 15 towards byte 12); bytes
+ * 0..11 are not changed. Saves every register it uses; r1 must be 0 on entry
+ * (it is the carry addend).
+ */
  #include "AVR_macro.s"
  /*
 	count in from r24 :r25 --> to r28 : r29 Y

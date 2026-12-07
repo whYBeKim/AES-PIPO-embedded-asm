@@ -4,6 +4,25 @@
  * Created: 2021-03-08 오전 11:13:35
  * Author: YoungBeom Kim
  */ 
+/*
+ * PIPO-64/128 encryption (64-bit block, 128-bit key, 13 rounds) for 8-bit
+ * AVR. Assemble with avr-gcc -x assembler-with-cpp (the file uses #define).
+ * The Atmel Studio project targets ATmega128.
+ *
+ * void PIPO_enc(u8 *p, u8 *m);   p: r24:r25, m: r22:r23
+ *   p: 8-byte plaintext, big-endian (p[0] = most significant byte). The
+ *      ciphertext is written back to p in LITTLE-endian byte order
+ *      (p[0] = least significant byte), see LOAD_8/STORE_8.
+ *   m: 16-byte key, big-endian (m[0] = most significant byte).
+ *   No round keys are stored: round r uses the low 64-bit key half (even r)
+ *   or the high half (odd r), with r XORed into the lowest byte (KEYADD).
+ *
+ * Registers: follows the avr-gcc ABI. r0-r21 and r28:r29 are pushed and
+ *   popped; r22-r27 and r30:r31 are clobbered.
+ * State: P0..P7 (r0..r7) = X[0]..X[7], X[0] = least significant byte of the
+ *   block. Bit j of X[7]..X[0] (X[7] = MSB) is the j-th S-box input
+ *   (bitsliced). RK0..RK7 = low key half, RK8..RK15 = high key half.
+ */
 
 .global PIPO_enc
 .type PIPO_enc, @function
@@ -95,6 +114,9 @@
 	POP R0
 .endm
 
+/* LOAD_8: p[7..0] -> P0..P7 (P0 = least significant byte). LOAD_16:
+   m[15..0] -> RK0..RK15. STORE_8: P0..P7 -> p[0..7], i.e. not reversed, so
+   the result is stored little-endian. */
 .macro LOAD_8 pointer
 	LDD P0,  \pointer+7
 	LDD P1,  \pointer+6
@@ -136,6 +158,9 @@
 	STD \pointer+7,  P7
 .endm
 
+/* S-layer: the PIPO 8-bit S-box on all 8 bit positions at once (bitsliced),
+   built from S5_1, S3 and S5_2 as in the reference code; the closing moves
+   apply the output bit order. TM0..TM3 are scratch. */
 .macro S_LAYER_BITSLICING X0, X1, X2, X3, X4, X5, X6, X7, TM0, TM1, TM2, TM3
 
 	// S5_1
@@ -228,6 +253,9 @@
 .endm
 
 
+/* R-layer: rotate X[i] left by (0,7,4,3,6,5,1,2)[i]. X[0] is not rotated;
+   the first argument is a scratch register that is cleared and used as the
+   constant 0 for ADC. */
 .macro R_LAYER zero, X1, X2, X3, X4, X5, X6, X7 
 	
 	//X0 left-rotate shift offset : 0
@@ -270,6 +298,8 @@
 .endm
 
 
+/* Round-key addition: X[0] ^= RCON (round number), RCON++, then X ^= one
+   64-bit key half. */
 .macro KEYADD X0, X1, X2, X3, X4, X5, X6, X7, K0, K1, K2, K3, K4, K5, K6, K7, RCON
 	EOR		\X0,	\RCON
 	INC		\RCON
@@ -283,6 +313,8 @@
 	EOR		\X7,	\K7
 .endm
 
+/* Key whitening with the low half (RCON = 0), 6 x (odd round with the high
+   half, even round with the low half) = rounds 1-12, then round 13. */
 PIPO_enc:
 
 	PUSH_REGS
@@ -310,6 +342,7 @@ LOOP:
 	KEYADD P0, P1, P2, P3, P4, P5, P6, P7, RK0, RK1, RK2, RK3, RK4, RK5, RK6, RK7, RC
 
 	DEC		CNT
+	// T0 is 0 here (cleared by R_LAYER): the RJMP is skipped once CNT reaches 0.
 	CPSE	CNT, T0
 	RJMP	LOOP
 

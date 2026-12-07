@@ -29,6 +29,25 @@
  * (SBOX_TABLE in .data, LD) instead of LPM from aes_sbox in flash;
  * the C reference comment was removed.
  */
+/*
+ * AES-128/192/256 key expansion (FIPS-197 KeyExpansion) for 8-bit AVR, used
+ * by aes_enc-asm.s, aes*_enc_nobr.s and Avr_crypto_lib.S.
+ *
+ * Entry points (avr-gcc ABI):
+ *   void aes128_init(const void *key, aes128_ctx_t *ctx);   key: r24:r25, ctx: r22:r23
+ *   void aes192_init(const void *key, aes192_ctx_t *ctx);
+ *   void aes256_init(const void *key, aes256_ctx_t *ctx);
+ *   aes_init: key r24:r25, key size in bits r22:r23, ctx r20:r21.
+ *   ctx receives Nr+1 round keys of 16 bytes (176/208/240 bytes): the words
+ *   w[0], w[1], ... of FIPS-197 in order, round key 0 first.
+ *
+ * Registers: r14-r17 and r28:r29 are saved and restored; the T flag is used
+ *   as "key is 256 bits" and cleared before returning.
+ *
+ * Data layout: SubWord reads SBOX_TABLE in .data (RAM) as hi8(SBOX_TABLE):x,
+ *   so the table must start on a 256-byte boundary and needs .data copy-down
+ *   (see the notes in aes_enc-asm.s).
+ */
  #include "avr-asm-macros.S"
  .data
 
@@ -108,6 +127,11 @@ aes_init:
 	dec C1
 	brne 1b
 	
+	/*
+	 * NK = key length in 32-bit words (4, 6 or 8); T = (NK == 8).
+	 * HI = 4*(NK+7) = total number of words to produce. X points at w[i-1],
+	 * Y at w[i-NK]; C1 = i starts at NK; XRC holds Rcon, starting at 0x01.
+	 */
 	lsr NK
 	lsr NK
 	bst NK,3 /* set T if NK==8 */
@@ -127,6 +151,8 @@ aes_init:
 	ld T1, X+
 	ld T2, X+
 	ld T3, X+
+	/* temp = w[i-1] is in T0..T3. i == NEXT_NK (i mod NK == 0): label 2.
+	   AES-256 only (T set) and i mod 8 == 4: SubWord(temp). */
 	cp NEXT_NK, C1
 	breq 2f 
 	brtc 5f
@@ -148,6 +174,8 @@ aes_init:
 	ld T3, Z
 
 	rjmp 5f
+	/* RotWord + SubWord in one pass (T0..T3 <- S(T1), S(T2), S(T3), S(T0)),
+	   then XOR Rcon into the first byte and double Rcon in GF(2^8). */
 2:
 	add NEXT_NK, NK
 	movw r30, SBOX_SAVE0
@@ -169,6 +197,7 @@ aes_init:
 	brcc 3f
 	ldi XRC, 0x1b
 3:
+	/* w[i] = w[i-NK] ^ temp */
 5:	
 	movw r30, r26
 

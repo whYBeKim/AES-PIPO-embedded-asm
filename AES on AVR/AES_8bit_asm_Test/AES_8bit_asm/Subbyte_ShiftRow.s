@@ -5,6 +5,13 @@
  * Created: 2020-04-08 오전 9:32:29
  *  Author: 김영범
  */ 
+/*
+ * void Subbyte_ShiftRows_asm(u8 *state): SubBytes followed by ShiftRows, in
+ * place. Each byte is replaced through LPM from the flash table sbox
+ * (Z = hi8(sbox):x, so sbox must be 256-byte aligned) into r0-r15; the
+ * stores then write the bytes back in ShiftRows order. regBackupAdd2 saves
+ * and restores r0-r17 and r28-r31; X (r26:r27) is used as a scratch pointer.
+ */
 
  #include "AVR_macro.s"
  /*
