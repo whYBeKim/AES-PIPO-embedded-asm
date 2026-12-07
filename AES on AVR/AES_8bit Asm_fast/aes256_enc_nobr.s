@@ -29,6 +29,7 @@
  * aes_enc-asm.s): AES-256 encryption fully unrolled (no branches), state
  * registers reassigned so pairs can be moved with MOVW, round-0 AddRoundKey
  * applied to bytes 14-15 only.
+ * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
  */
 
 /*
@@ -98,7 +99,7 @@ MIX2_TABLE:
 .text
 
 
-#include "avr-asm-macros.S"
+#include "avr-asm-macros.s"
 /*
  * param a: r24
  * param b: r22

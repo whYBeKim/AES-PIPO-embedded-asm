@@ -28,6 +28,7 @@
  * Modified by YoungBeom Kim, 2020: S-box lookups read a RAM copy of the S-box
  * (SBOX_TABLE in .data, LD) instead of LPM from aes_sbox in flash;
  * the C reference comment was removed.
+ * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
  */
 /*
  * AES-128/192/256 key expansion (FIPS-197 KeyExpansion) for 8-bit AVR, used
@@ -48,7 +49,7 @@
  *   so the table must start on a 256-byte boundary and needs .data copy-down
  *   (see the notes in aes_enc-asm.s).
  */
- #include "avr-asm-macros.S"
+ #include "avr-asm-macros.s"
  .data
 
 SBOX_TABLE:

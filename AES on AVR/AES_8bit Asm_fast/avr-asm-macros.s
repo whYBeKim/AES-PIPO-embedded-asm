@@ -32,8 +32,7 @@
 /*
  * Assembler macros only, no code: assembling this file on its own (as the
  * Atmel Studio project does) gives an empty object. The AES sources include
- * it as "avr-asm-macros.S" (upper-case S); on a case-sensitive file system
- * that name has to exist, e.g. as a symlink in an include directory.
+ * it as "avr-asm-macros.s".
  * push_range/pop_range are used by aes_keyschedule-asm.s and Avr_crypto_lib.S.
  */
  .nolist

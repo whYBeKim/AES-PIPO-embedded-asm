@@ -29,6 +29,7 @@
  * are computed column by column from two 256-byte RAM tables (SBOX_TABLE = S(x),
  * MIX2_TABLE = 2*S(x)) instead of LPM S-box lookups and xtime; the state is kept
  * in r0-r15 and r2-r17 are no longer saved.
+ * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
  */
 
 /*
@@ -100,7 +101,7 @@ MIX2_TABLE:
 .text
 
 
-#include "avr-asm-macros.S"
+#include "avr-asm-macros.s"
 /*
  * param a: r24
  * param b: r22

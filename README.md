@@ -59,19 +59,16 @@ file in the program has initialized data.
 The AVR projects are Atmel Studio 7 solutions (`*.atsln`). Command-line builds
 with current toolchains:
 
-**AES, AVR** (`AES on AVR/AES_8bit Asm_fast`). The sources include
-`"avr-asm-macros.S"` while the file is named `avr-asm-macros.s`, so on a
-case-sensitive file system provide that name in an include directory:
+**AES, AVR** (`AES on AVR/AES_8bit Asm_fast`):
 
 ```sh
 cd "AES on AVR/AES_8bit Asm_fast"
-B=/tmp/aes-avr-build; mkdir -p "$B/inc"
-ln -sf "$PWD/avr-asm-macros.s" "$B/inc/avr-asm-macros.S"
+B=/tmp/aes-avr-build; mkdir -p "$B"
 for f in aes_enc-asm aes_keyschedule-asm aes_sbox-asm avr-asm-macros \
          aes128_enc_nobr aes192_enc_nobr aes256_enc_nobr; do
-  avr-gcc -mmcu=atmega328p -x assembler-with-cpp -I"$B/inc" -c $f.s -o "$B/$f.o"
+  avr-gcc -mmcu=atmega328p -x assembler-with-cpp -c $f.s -o "$B/$f.o"
 done
-avr-gcc -mmcu=atmega328p -x assembler-with-cpp -I"$B/inc" -c Avr_crypto_lib.S -o "$B/Avr_crypto_lib.o"
+avr-gcc -mmcu=atmega328p -x assembler-with-cpp -c Avr_crypto_lib.S -o "$B/Avr_crypto_lib.o"
 avr-gcc -mmcu=atmega328p -Os -c main.c -o "$B/main.o"
 avr-gcc -mmcu=atmega328p -Wl,--gc-sections -o "$B/aes.elf" \
   "$B"/aes_enc-asm.o "$B"/aes_keyschedule-asm.o "$B"/aes_sbox-asm.o \

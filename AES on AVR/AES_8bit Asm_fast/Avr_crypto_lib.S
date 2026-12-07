@@ -29,6 +29,7 @@
  * (aes{128,192,256}_enc -> aes{128,192,256}_enc_origin, aes_encrypt_core ->
  * aes_encrypt_core_origin) so it links next to the modified aes_enc-asm.s;
  * code otherwise unchanged.
+ * Modified by YoungBeom Kim, 2026: include avr-asm-macros.s by its actual file name.
  */
 
 /*
@@ -42,7 +43,7 @@
  * S-box: aes_sbox in flash (aes_sbox-asm.s) read with LPM; MixColumns
  *   doubles with shift + conditional XOR of 0x1b (xREDUCER).
  */
-#include "avr-asm-macros.S"
+#include "avr-asm-macros.s"
 
 /*
  * param a: r24
